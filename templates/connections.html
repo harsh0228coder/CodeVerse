@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connections - CodeVerse</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .connections-page {
+            max-width: 800px;
+            margin: 76px auto 0;
+            padding: 24px;
+        }
+
+        .connections-header {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .connections-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            margin: 0 0 8px 0;
+        }
+
+        .connections-header p {
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .connections-list {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+        }
+
+        .connection-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            transition: background 0.2s;
+        }
+
+        .connection-item:last-child {
+            border-bottom: none;
+        }
+
+        .connection-item:hover {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .connection-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 16px;
+        }
+
+        .connection-info {
+            flex: 1;
+        }
+
+        .connection-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            margin: 0 0 4px 0;
+        }
+
+        .connection-bio {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.6);
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .connection-action {
+            margin-left: 16px;
+        }
+
+        .btn-connected, .btn-connect {
+            padding: 8px 20px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #0a66c2;
+            transition: all 0.2s;
+        }
+
+        .btn-connected {
+            background: transparent;
+            color: #0a66c2;
+        }
+
+        .btn-connected:hover {
+            background: rgba(112, 181, 249, 0.15);
+        }
+
+        .btn-connect {
+            background: #0a66c2;
+            color: white;
+        }
+
+        .btn-connect:hover {
+            background: #004182;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: rgba(0, 0, 0, 0.6);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: rgba(0, 0, 0, 0.15);
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main class="connections-page">
+        <div class="connections-header">
+            <h1>{{ user.username }}'s Connections</h1>
+            <p>{{ connections|length }} connections</p>
+        </div>
+
+        <div class="connections-list">
+            {% if connections %}
+                {% for connection in connections %}
+                <div class="connection-item">
+                    <a href="{{ url_for('profile', username=connection.username) }}" style="display: flex; align-items: center; text-decoration: none; color: inherit; flex: 1;">
+                        <img src="{{ connection.profile_image if connection.profile_image else 'https://ui-avatars.com/api/?name=' + connection.username + '&background=random&size=56' }}" 
+                             alt="{{ connection.username }}" class="connection-avatar">
+                        <div class="connection-info">
+                            <h3 class="connection-name">{{ connection.username }}</h3>
+                            <p class="connection-bio">{{ connection.bio if connection.bio else 'CodeVerse member' }}</p>
+                        </div>
+                    </a>
+                    <div class="connection-action">
+                        {% if connection.is_connected %}
+                        <button class="btn-connected" onclick="disconnectUser({{ connection.id }}, this)">Connected</button>
+                        {% else %}
+                        <button class="btn-connect" onclick="connectUser({{ connection.id }}, this)">Connect</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-user-friends"></i>
+                    <h2>No connections yet</h2>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        function connectUser(userId, button) {
+            fetch('/api/connect/' + userId, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(r => r.json())
+            .then(d => {
+                if(d.success) {
+                    button.className = 'btn-connected';
+                    button.textContent = 'Connected';
+                    button.onclick = function() { disconnectUser(userId, this); };
+                }
+            });
+        }
+
+        function disconnectUser(userId, button) {
+            fetch('/api/disconnect/' + userId, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(r => r.json())
+            .then(d => {
+                if(d.success) {
+                    button.className = 'btn-connect';
+                    button.textContent = 'Connect';
+                    button.onclick = function() { connectUser(userId, this); };
+                }
+            });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

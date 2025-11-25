@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify OTP • CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-content">
+        <div class="auth-forms">
+          <div class="form-container">
+            <div class="brand-header">
+              <div class="brand-icon">V</div>
+              <h1>CodeVerse</h1>
+            </div>
+            
+            <div class="otp-info">
+              <i class="fas fa-envelope" style="font-size: 48px; color: #0095f6; margin-bottom: 20px;"></i>
+              <h2>Verify Your Email</h2>
+              <p>We've sent a 6-digit code to</p>
+              <p style="font-weight: 600; color: #0095f6;">{{ email }}</p>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            
+            <form class="auth-form" method="POST" action="{{ url_for('verify_otp') }}">
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  name="otp" 
+                  placeholder="Enter 6-digit OTP" 
+                  maxlength="6"
+                  pattern="[0-9]{6}"
+                  required 
+                  autofocus
+                  style="text-align: center; font-size: 24px; letter-spacing: 10px;"
+                />
+              </div>
+
+              <button type="submit" class="btn-primary">Verify OTP</button>
+            </form>
+            
+            <div class="resend-section">
+              <p>Didn't receive the code?</p>
+              <button id="resendBtn" class="btn-link">Resend OTP</button>
+            </div>
+          </div>
+
+          <div class="form-container login-prompt">
+            <p>Already verified? <a href="{{ url_for('login') }}">Log in</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .flash-message {
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .flash-message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      
+      .flash-message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+      
+      .otp-info {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      
+      .otp-info h2 {
+        margin: 10px 0;
+        color: #262626;
+      }
+      
+      .otp-info p {
+        color: #8e8e8e;
+        margin: 5px 0;
+      }
+      
+      .resend-section {
+        text-align: center;
+        margin-top: 20px;
+      }
+      
+      .resend-section p {
+        color: #8e8e8e;
+        margin-bottom: 10px;
+      }
+      
+      .btn-link {
+        background: none;
+        border: none;
+        color: #0095f6;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      
+      .btn-link:hover {
+        color: #00376b;
+      }
+      
+      .btn-link:disabled {
+        color: #8e8e8e;
+        cursor: not-allowed;
+      }
+    </style>
+
+    <script>
+      document.getElementById('resendBtn').addEventListener('click', function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        
+        fetch('{{ url_for("resend_otp") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('OTP resent successfully!');
+            btn.textContent = 'Resend OTP';
+            setTimeout(() => {
+              btn.disabled = false;
+            }, 30000); // 30 seconds cooldown
+          } else {
+            alert('Failed to resend OTP: ' + data.message);
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+          }
+        })
+        .catch(error => {
+          alert('Error: ' + error);
+          btn.disabled = false;
+          btn.textContent = 'Resend OTP';
+        });
+      });
+    </script>
+  </body>
+</html>

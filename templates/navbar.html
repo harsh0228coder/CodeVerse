@@ -1,0 +1,242 @@
+<nav class="linkedin-navbar">
+    <div class="container">
+        <!-- Brand -->
+        <a href="{{ url_for('index') }}" class="linkedin-brand">
+            <div class="linkedin-brand-icon">V</div>
+            <span class="linkedin-brand-name">CodeVerse</span>
+        </a>
+
+        <!-- Search -->
+        <div class="linkedin-search">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search" id="searchInput" autocomplete="off">
+            <div class="search-results" id="searchResults" style="display: none;"></div>
+        </div>
+
+        <!-- Hamburger Menu Button -->
+        <button class="hamburger-menu" id="hamburgerMenu" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Navigation Items -->
+        <div class="linkedin-nav-items">
+            <!-- Home -->
+            <a href="{{ url_for('index') }}" class="linkedin-nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+
+            <!-- Network/Users -->
+            <a href="{{ url_for('users_list') }}" class="linkedin-nav-item {% if request.endpoint == 'users_list' %}active{% endif %}">
+                <i class="fas fa-user-friends"></i>
+                <span>Network</span>
+            </a>
+
+            <!-- Projects -->
+            <a href="{{ url_for('projects') }}" class="linkedin-nav-item {% if request.endpoint == 'projects' %}active{% endif %}">
+                <i class="fas fa-project-diagram"></i>
+                <span>Projects</span>
+            </a>
+
+            <!-- Jobs -->
+            <a href="{{ url_for('jobs') }}" class="linkedin-nav-item {% if request.endpoint == 'jobs' %}active{% endif %}">
+                <i class="fas fa-briefcase"></i>
+                <span>Jobs</span>
+            </a>
+
+            <!-- Code Snippets -->
+            <a href="{{ url_for('snippets') }}" class="linkedin-nav-item {% if request.endpoint == 'snippets' %}active{% endif %}">
+                <i class="fas fa-code"></i>
+                <span>Snippets</span>
+            </a>
+
+            <!-- Messages -->
+            <a href="{{ url_for('messages') }}" class="linkedin-nav-item {% if request.endpoint == 'messages' %}active{% endif %}" style="position: relative;">
+                <i class="fas fa-comment-dots"></i>
+                <span>Messaging</span>
+                <span class="linkedin-badge" id="messagesBadge" style="display: none;">0</span>
+            </a>
+
+            <!-- Notifications -->
+            <a href="{{ url_for('notifications_page') }}" class="linkedin-nav-item {% if request.endpoint == 'notifications_page' %}active{% endif %}" style="position: relative;">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="linkedin-badge" id="notificationBadge" style="display: none;">0</span>
+            </a>
+
+            <!-- Profile with Dropdown -->
+            <div class="linkedin-nav-item linkedin-nav-profile {% if request.endpoint == 'profile' %}active{% endif %}">
+                {% set profile_img = session.get('profile_image', '') %}
+                {% if not profile_img %}
+                    {% set profile_img = 'https://ui-avatars.com/api/?name=' + session.get('username', 'User') + '&background=random&size=24' %}
+                {% endif %}
+                <img src="{{ profile_img }}" alt="Me">
+                <span>Me <i class="fas fa-caret-down" style="font-size: 10px; margin-left: 2px;"></i></span>
+                
+                <!-- Dropdown Menu -->
+                <div class="linkedin-profile-dropdown">
+                    <div class="linkedin-profile-card">
+                        <div class="linkedin-profile-card-header">
+                            {% set profile_img_large = session.get('profile_image', '') %}
+                            {% if not profile_img_large %}
+                                {% set profile_img_large = 'https://ui-avatars.com/api/?name=' + session.get('username', 'User') + '&background=random&size=56' %}
+                            {% endif %}
+                            <img src="{{ profile_img_large }}" alt="Profile">
+                            <div class="linkedin-profile-card-info">
+                                <h4>{{ session.get('full_name', session['username']) }}</h4>
+                                <p>@{{ session['username'] }}</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('profile') }}" class="linkedin-profile-card-btn">View Profile</a>
+                    </div>
+                    
+                    <div class="linkedin-dropdown-menu">
+                        <a href="{{ url_for('edit_profile') }}" class="linkedin-dropdown-item">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Edit Profile</span>
+                        </a>
+                        <a href="{{ url_for('settings') }}" class="linkedin-dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings & Privacy</span>
+                        </a>
+                        <div class="linkedin-dropdown-divider"></div>
+                        <a href="{{ url_for('logout') }}" class="linkedin-dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Sign Out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Menu Overlay -->
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+        <i class="fas fa-times"></i>
+    </button>
+    <div class="mobile-menu-header">
+        {% set profile_img_mobile = session.get('profile_image', '') %}
+        {% if not profile_img_mobile %}
+            {% set profile_img_mobile = 'https://ui-avatars.com/api/?name=' + session.get('username', 'User') + '&background=random&size=56' %}
+        {% endif %}
+        <img src="{{ profile_img_mobile }}" alt="Profile">
+        <div class="mobile-menu-user">
+            <h4>{{ session.get('full_name', session['username']) }}</h4>
+            <p>@{{ session['username'] }}</p>
+        </div>
+    </div>
+    
+    <div class="mobile-menu-items">
+        <a href="{{ url_for('profile') }}" class="mobile-menu-item {% if request.endpoint == 'profile' %}active{% endif %}">
+            <i class="fas fa-user"></i>
+            <span>View Profile</span>
+        </a>
+        <a href="{{ url_for('index') }}" class="mobile-menu-item {% if request.endpoint == 'index' %}active{% endif %}">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('users_list') }}" class="mobile-menu-item {% if request.endpoint == 'users_list' %}active{% endif %}">
+            <i class="fas fa-user-friends"></i>
+            <span>Network</span>
+        </a>
+        <a href="{{ url_for('projects') }}" class="mobile-menu-item {% if request.endpoint == 'projects' %}active{% endif %}">
+            <i class="fas fa-project-diagram"></i>
+            <span>Projects</span>
+        </a>
+        <a href="{{ url_for('jobs') }}" class="mobile-menu-item {% if request.endpoint == 'jobs' %}active{% endif %}">
+            <i class="fas fa-briefcase"></i>
+            <span>Jobs</span>
+        </a>
+        <a href="{{ url_for('snippets') }}" class="mobile-menu-item {% if request.endpoint == 'snippets' %}active{% endif %}">
+            <i class="fas fa-code"></i>
+            <span>Code Snippets</span>
+        </a>
+        <a href="{{ url_for('messages') }}" class="mobile-menu-item {% if request.endpoint == 'messages' %}active{% endif %}">
+            <i class="fas fa-comment-dots"></i>
+            <span>Messages</span>
+        </a>
+        <a href="{{ url_for('notifications_page') }}" class="mobile-menu-item {% if request.endpoint == 'notifications_page' %}active{% endif %}">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <div class="mobile-menu-divider"></div>
+        <a href="{{ url_for('edit_profile') }}" class="mobile-menu-item">
+            <i class="fas fa-user-edit"></i>
+            <span>Edit Profile</span>
+        </a>
+        <a href="{{ url_for('settings') }}" class="mobile-menu-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </a>
+        <div class="mobile-menu-divider"></div>
+        <a href="{{ url_for('logout') }}" class="mobile-menu-item">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Sign Out</span>
+        </a>
+    </div>
+</div>
+
+<script>
+// Hamburger Menu Toggle
+const hamburgerMenu = document.getElementById('hamburgerMenu');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+const mobileMenuClose = document.getElementById('mobileMenuClose');
+
+function closeMobileMenu() {
+    if (hamburgerMenu) hamburgerMenu.classList.remove('active');
+    if (mobileMenu) mobileMenu.classList.remove('active');
+    if (mobileMenuOverlay) mobileMenuOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function openMobileMenu() {
+    if (hamburgerMenu) hamburgerMenu.classList.add('active');
+    if (mobileMenu) mobileMenu.classList.add('active');
+    if (mobileMenuOverlay) mobileMenuOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+if (hamburgerMenu && mobileMenu && mobileMenuOverlay) {
+    // Toggle menu on hamburger click
+    hamburgerMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mobileMenu.classList.contains('active')) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
+        }
+    });
+    
+    // Close menu on overlay click
+    mobileMenuOverlay.addEventListener('click', closeMobileMenu);
+    
+    // Close menu on close button click
+    if (mobileMenuClose) {
+        mobileMenuClose.addEventListener('click', closeMobileMenu);
+    }
+    
+    // Close menu on link click
+    document.querySelectorAll('.mobile-menu-item').forEach(item => {
+        item.addEventListener('click', () => {
+            setTimeout(closeMobileMenu, 100);
+        });
+    });
+    
+    // Close menu on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+            closeMobileMenu();
+        }
+    });
+}
+</script>
+
+<script src="/static/notifications.js"></script>

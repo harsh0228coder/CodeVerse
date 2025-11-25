@@ -1,0 +1,491 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, #f3f2ef 0%, #e8e5e0 100%);
+    color: #000000;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.auth-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.auth-forms {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-container {
+    background: #ffffff;
+    border: 1px solid #d3d3d3;
+    border-radius: 8px;
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.brand-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.brand-icon {
+    width: 64px;
+    height: 64px;
+    background: #0a66c2;
+    color: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 32px;
+    margin: 0 auto 16px;
+    box-shadow: 0 2px 8px rgba(10, 102, 194, 0.2);
+}
+
+.brand-header h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #000000;
+    letter-spacing: -0.5px;
+    margin: 0 0 8px 0;
+    text-align: center;
+}
+
+.signup-tagline {
+    color: #8e8e8e;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+    margin: 0 0 20px;
+    text-align: center;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.input-group {
+    position: relative;
+}
+
+.input-group input {
+    width: 100%;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.6);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 6px;
+    font-size: 16px;
+    color: #000000;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.input-group input:focus {
+    border-color: #0a66c2;
+    border-width: 2px;
+    padding: 13px 15px;
+}
+
+.input-group input::placeholder {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 16px;
+}
+
+.btn-primary {
+    width: 100%;
+    height: 52px;
+    background: #0a66c2;
+    border: none;
+    border-radius: 28px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #004182;
+}
+
+.btn-primary:disabled {
+    background: rgba(10, 102, 194, 0.5);
+    cursor: not-allowed;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.divider span {
+    padding: 0 16px;
+}
+
+.btn-facebook {
+    width: 100%;
+    height: 28px;
+    background: none;
+    border: none;
+    color: #385185;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    transition: color 0.2s;
+}
+
+.btn-facebook:hover {
+    color: #1e3a5f;
+}
+
+.forgot-password {
+    color: #0a66c2;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: -2px;
+    display: inline-block;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+    color: #004182;
+}
+
+.signup-prompt,
+.login-prompt {
+    padding: 24px;
+    font-size: 16px;
+    color: rgba(0, 0, 0, 0.9);
+}
+
+.signup-prompt a,
+.login-prompt a {
+    color: #0a66c2;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signup-prompt a:hover,
+.login-prompt a:hover {
+    text-decoration: underline;
+    color: #004182;
+}
+
+.terms-text {
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    line-height: 20px;
+    margin: 8px 0;
+    text-align: center;
+}
+
+.terms-text a {
+    color: #0a66c2;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.terms-text a:hover {
+    text-decoration: underline;
+}
+
+.app-download {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.app-download p {
+    color: #262626;
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+
+.download-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.download-buttons img {
+    height: 32px;
+    cursor: pointer;
+}
+
+.auth-footer {
+    max-width: 935px;
+    width: 100%;
+    margin-top: 24px;
+    text-align: center;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.footer-links a {
+    color: #8e8e8e;
+    font-size: 10px;
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+}
+
+.footer-meta {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    color: #8e8e8e;
+    font-size: 10px;
+}
+
+/* Responsive Design */
+@media (max-width: 450px) {
+    .auth-container {
+        padding: 10px;
+    }
+    
+    .auth-content {
+        max-width: 100%;
+    }
+    
+    .form-container {
+        padding: 30px 20px;
+        border-radius: 8px;
+    }
+    
+    .signup-prompt,
+    .login-prompt {
+        padding: 20px;
+    }
+    
+    .footer-links {
+        gap: 8px;
+    }
+    
+    .footer-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* Dark Mode Styles for Auth Pages */
+[data-theme="dark"] body {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .form-container {
+    background: #161b22;
+    border-color: #30363d;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .brand-header h1 {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .brand-icon {
+    background: #58a6ff;
+}
+
+[data-theme="dark"] .input-group input {
+    background: #21262d;
+    border-color: #30363d;
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .input-group input:focus {
+    border-color: #58a6ff;
+    outline-color: #58a6ff;
+}
+
+[data-theme="dark"] .input-group input::placeholder {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .btn-primary {
+    background: #58a6ff;
+    color: #0d1117;
+}
+
+[data-theme="dark"] .btn-primary:hover {
+    background: #79c0ff;
+}
+
+[data-theme="dark"] .btn-facebook {
+    color: #58a6ff;
+}
+
+[data-theme="dark"] .btn-facebook:hover {
+    color: #79c0ff;
+}
+
+[data-theme="dark"] .forgot-password {
+    color: #58a6ff;
+}
+
+[data-theme="dark"] .forgot-password:hover {
+    color: #79c0ff;
+}
+
+[data-theme="dark"] .signup-prompt,
+[data-theme="dark"] .login-prompt {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .signup-prompt a,
+[data-theme="dark"] .login-prompt a {
+    color: #58a6ff;
+}
+
+[data-theme="dark"] .signup-prompt a:hover,
+[data-theme="dark"] .login-prompt a:hover {
+    color: #79c0ff;
+}
+
+[data-theme="dark"] .terms-text {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .terms-text a {
+    color: #58a6ff;
+}
+
+[data-theme="dark"] .app-download p {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .footer-links a {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .footer-meta {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .divider {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .divider::before,
+[data-theme="dark"] .divider::after {
+    background: #30363d;
+}
+
+[data-theme="dark"] .signup-tagline {
+    color: #8b949e;
+}
+
+/* Dark Mode Toggle for Auth Pages */
+.auth-dark-mode-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 48px;
+    height: 24px;
+    background: #21262d;
+    border-radius: 12px;
+    border: 1px solid #30363d;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    z-index: 1000;
+}
+
+[data-theme="dark"] .auth-dark-mode-toggle {
+    background: #58a6ff;
+}
+
+.auth-dark-mode-toggle:hover {
+    background: #30363d;
+}
+
+[data-theme="dark"] .auth-dark-mode-toggle:hover {
+    background: #79c0ff;
+}
+
+.auth-dark-mode-toggle-slider {
+    width: 20px;
+    height: 20px;
+    background: #f0f6fc;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #8b949e;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .auth-dark-mode-toggle-slider {
+    transform: translateX(24px);
+    background: #f0f6fc;
+}
+
+[data-theme="dark"] .auth-dark-mode-toggle-slider::before {
+    content: '🌙';
+}
+
+.auth-dark-mode-toggle:not([data-theme="dark"]) .auth-dark-mode-toggle-slider::before {
+    content: '☀️';
+}

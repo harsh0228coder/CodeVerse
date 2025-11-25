@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 24px;
+            max-width: 1128px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        .settings-sidebar {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+            padding: 8px;
+            height: fit-content;
+            position: sticky;
+            top: 76px;
+        }
+
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(0, 0, 0, 0.6);
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .settings-nav-item:hover {
+            background: rgba(0, 0, 0, 0.08);
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        .settings-nav-item.active {
+            background: rgba(10, 102, 194, 0.08);
+            color: #0a66c2;
+        }
+
+        .settings-nav-item i {
+            width: 20px;
+            font-size: 16px;
+        }
+
+        .settings-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        .settings-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            margin-bottom: 8px;
+        }
+
+        .settings-section p {
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #0a66c2;
+        }
+
+        .form-group small {
+            display: block;
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .form-group-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+        }
+
+        .form-group-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .form-group-checkbox label {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.9);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .btn-save {
+            background: #0a66c2;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-save:hover {
+            background: #004182;
+        }
+
+        .danger-zone {
+            border: 2px solid #ed4956;
+            border-radius: 8px;
+            margin-top: 24px;
+            padding: 16px;
+        }
+
+        .danger-zone h3 {
+            color: #ed4956;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .btn-danger {
+            background: #ed4956;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #c92a35;
+        }
+
+        .verification-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .verification-badge.verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .verification-badge.unverified {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .verification-badge a {
+            color: #0a66c2;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .flash-message {
+            padding: 12px 20px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-sidebar {
+                position: static;
+                display: flex;
+                overflow-x: auto;
+                padding: 4px;
+            }
+
+            .settings-nav-item {
+                white-space: nowrap;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main class="main" style="margin-top: 52px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="container" style="max-width: 1128px;">
+              {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="settings-layout">
+            <aside class="settings-sidebar">
+                <a class="settings-nav-item active" data-section="account">
+                    <i class="fas fa-user"></i>
+                    <span>Account</span>
+                </a>
+                <a class="settings-nav-item" data-section="security">
+                    <i class="fas fa-lock"></i>
+                    <span>Security</span>
+                </a>
+                <a class="settings-nav-item" data-section="privacy">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Privacy</span>
+                </a>
+                <a class="settings-nav-item" data-section="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+            </aside>
+
+            <div class="settings-content">
+                <!-- Account Section -->
+                <section class="settings-section active" id="account">
+                    <h2>Account Settings</h2>
+                    <p>Manage your account information and email address</p>
+
+                    <form method="POST" action="{{ url_for('change_email') }}">
+                        <div class="form-group">
+                            <label for="current_email">Email Address</label>
+                            <input type="email" id="current_email" value="{{ user['email'] }}" disabled>
+                            {% if user['is_verified'] %}
+                            <span class="verification-badge verified">
+                                <i class="fas fa-check-circle"></i> Verified
+                            </span>
+                            {% else %}
+                            <span class="verification-badge unverified">
+                                <i class="fas fa-exclamation-circle"></i> Not verified - 
+                                <a onclick="openVerifyModal(); return false;">Verify now</a>
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new_email">New Email Address</label>
+                            <input type="email" id="new_email" name="new_email" placeholder="Enter new email">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password_confirm">Confirm Password</label>
+                            <input type="password" id="password_confirm" name="password_confirm" placeholder="Enter your password">
+                            <small>Required to update email address</small>
+                        </div>
+
+                        <button type="submit" class="btn-save">Update Email</button>
+                    </form>
+                </section>
+
+                <!-- Security Section -->
+                <section class="settings-section" id="security">
+                    <h2>Security Settings</h2>
+                    <p>Update your password and secure your account</p>
+
+                    <form method="POST" action="{{ url_for('change_password') }}">
+                        <div class="form-group">
+                            <label for="current_password">Current Password</label>
+                            <input type="password" id="current_password" name="current_password" placeholder="Enter current password">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new_password">New Password</label>
+                            <input type="password" id="new_password" name="new_password" placeholder="Enter new password">
+                            <small>Minimum 8 characters with at least one number, uppercase letter, and special character</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm_password">Confirm New Password</label>
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm new password">
+                        </div>
+
+                        <button type="submit" class="btn-save">Update Password</button>
+                    </form>
+
+                    <div class="danger-zone">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Delete Account</h3>
+                        <p style="color: rgba(0, 0, 0, 0.6); margin-bottom: 12px;">Once you delete your account, there is no going back. Please be certain.</p>
+                        <button onclick="confirmDeleteAccount()" class="btn-danger">Delete My Account</button>
+                    </div>
+                </section>
+
+                <!-- Privacy Section -->
+                <section class="settings-section" id="privacy">
+                    <h2>Privacy Settings</h2>
+                    <p>Control who can see your information</p>
+
+                    <form method="POST" action="{{ url_for('update_privacy') }}">
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="profile_public" name="profile_public" {% if user['profile_public'] %}checked{% endif %}>
+                            <label for="profile_public">Make my profile public</label>
+                        </div>
+
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="show_email" name="show_email" {% if user['show_email'] %}checked{% endif %}>
+                            <label for="show_email">Show email address on profile</label>
+                        </div>
+
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="show_activity" name="show_activity" {% if user['show_activity'] %}checked{% endif %}>
+                            <label for="show_activity">Show my activity status</label>
+                        </div>
+
+                        <button type="submit" class="btn-save">Save Privacy Settings</button>
+                    </form>
+                </section>
+
+                <!-- Notifications Section -->
+                <section class="settings-section" id="notifications">
+                    <h2>Notification Preferences</h2>
+                    <p>Choose what updates you want to receive</p>
+
+                    <form method="POST" action="{{ url_for('update_privacy') }}">
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="email_notifications" name="email_notifications" checked>
+                            <label for="email_notifications">Email notifications</label>
+                        </div>
+
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="post_likes" name="post_likes" checked>
+                            <label for="post_likes">Notify when someone likes my post</label>
+                        </div>
+
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="post_comments" name="post_comments" checked>
+                            <label for="post_comments">Notify when someone comments on my post</label>
+                        </div>
+
+                        <div class="form-group-checkbox">
+                            <input type="checkbox" id="new_connections" name="new_connections" checked>
+                            <label for="new_connections">Notify when someone connects with me</label>
+                        </div>
+
+                        <button type="submit" class="btn-save">Save Notification Settings</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Email Verification Modal -->
+    <div class="modal-overlay" id="verifyEmailModal" style="display: none;">
+        <div class="modal" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-envelope-open-text"></i> Verify Your Email</h3>
+                <button class="modal-close" onclick="closeVerifyModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <p style="margin-bottom: 20px; color: rgba(0, 0, 0, 0.6);">Enter the 6-digit code sent to <strong>{{ user['email'] }}</strong></p>
+                <div class="form-group">
+                    <input type="text" id="otp_input" placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" style="width: 100%; padding: 12px; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 4px; font-size: 16px; text-align: center; letter-spacing: 5px;">
+                </div>
+                <button onclick="verifyOTP()" class="btn-save" style="width: 100%; margin-top: 10px;">Verify Email</button>
+                <p id="verifyMessage" style="margin-top: 15px; text-align: center; display: none;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar navigation
+        document.querySelectorAll('.settings-nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                document.querySelectorAll('.settings-nav-item').forEach(nav => nav.classList.remove('active'));
+                document.querySelectorAll('.settings-section').forEach(section => section.classList.remove('active'));
+                
+                this.classList.add('active');
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        function openVerifyModal() {
+            fetch('{{ url_for("send_verification_otp") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('verifyEmailModal').style.display = 'flex';
+                    document.getElementById('otp_input').focus();
+                } else {
+                    alert(data.message || 'Failed to send verification code');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while sending verification code');
+            });
+        }
+
+        function closeVerifyModal() {
+            document.getElementById('verifyEmailModal').style.display = 'none';
+            document.getElementById('otp_input').value = '';
+            document.getElementById('verifyMessage').style.display = 'none';
+        }
+
+        function verifyOTP() {
+            const otp = document.getElementById('otp_input').value.trim();
+            const messageEl = document.getElementById('verifyMessage');
+            
+            if (!otp || otp.length !== 6) {
+                messageEl.textContent = 'Please enter a valid 6-digit code';
+                messageEl.style.color = '#ed4956';
+                messageEl.style.display = 'block';
+                return;
+            }
+
+            fetch('{{ url_for("verify_email_otp") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({otp: otp})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    messageEl.textContent = '✓ Your email is verified successfully!';
+                    messageEl.style.color = '#00ba34';
+                    messageEl.style.display = 'block';
+                    setTimeout(() => {
+                        closeVerifyModal();
+                        location.reload();
+                    }, 1500);
+                } else {
+                    messageEl.textContent = data.message || 'Invalid OTP';
+                    messageEl.style.color = '#ed4956';
+                    messageEl.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                messageEl.textContent = 'An error occurred';
+                messageEl.style.color = '#ed4956';
+                messageEl.style.display = 'block';
+            });
+        }
+
+        function confirmDeleteAccount() {
+            const confirmation = prompt('Type "DELETE" to confirm account deletion:');
+            if (confirmation === 'DELETE') {
+                if (confirm('Are you absolutely sure? This action cannot be undone!')) {
+                    window.location.href = "{{ url_for('delete_account') }}";
+                }
+            } else if (confirmation !== null) {
+                alert('Account deletion cancelled. Text did not match.');
+            }
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

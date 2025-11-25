@@ -1,0 +1,444 @@
+/* LinkedIn Network Page Styles */
+.network-layout {
+    display: grid;
+    grid-template-columns: 224px 1fr;
+    gap: 24px;
+    max-width: 1128px;
+    margin: 76px auto 0;
+    padding: 24px 16px;
+}
+
+/* Sidebar */
+.network-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.network-sidebar-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    color: rgba(0, 0, 0, 0.6);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+    border-left: 2px solid transparent;
+}
+
+.sidebar-nav-item:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.sidebar-nav-item.active {
+    color: rgba(0, 0, 0, 0.9);
+    border-left-color: #0a66c2;
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.sidebar-nav-item i {
+    width: 20px;
+    font-size: 16px;
+}
+
+/* Main Content */
+.network-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.network-header {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+    padding: 16px 20px;
+}
+
+.network-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.9);
+    margin: 0 0 4px 0;
+}
+
+.network-header p {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+    margin: 0;
+}
+
+/* User Cards List */
+.network-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.network-user-card {
+    background: white;
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    transition: background 0.2s;
+}
+
+.network-user-card:hover {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.card-left {
+    margin-right: 12px;
+}
+
+.card-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.card-center {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 2px 0;
+}
+
+.card-name a {
+    color: rgba(0, 0, 0, 0.9);
+    text-decoration: none;
+}
+
+.card-name a:hover {
+    color: #0a66c2;
+    text-decoration: underline;
+}
+
+.card-headline {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+    margin: 0 0 4px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-mutual {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.6);
+    margin: 0;
+}
+
+.follows-badge {
+    color: #0a66c2;
+    font-weight: 600;
+}
+
+.card-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-connect {
+    padding: 6px 16px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid #0a66c2;
+    background: white;
+    color: #0a66c2;
+}
+
+.btn-connect:hover {
+    background: rgba(112, 181, 249, 0.15);
+    border-width: 2px;
+    padding: 5px 15px;
+}
+
+.btn-dismiss {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.6);
+    color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.btn-dismiss:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.9);
+    color: rgba(0, 0, 0, 0.9);
+    border-width: 2px;
+}
+
+/* Empty State */
+.network-empty {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.network-empty i {
+    font-size: 64px;
+    color: rgba(0, 0, 0, 0.2);
+    margin-bottom: 16px;
+}
+
+.network-empty h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.9);
+    margin: 0 0 8px 0;
+}
+
+.network-empty p {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .network-layout {
+        grid-template-columns: 1fr;
+        margin-top: 56px;
+        padding: 0;
+        gap: 8px;
+    }
+
+    .network-sidebar {
+        display: none;
+    }
+    
+    .network-header {
+        border-radius: 0;
+        padding: 16px;
+    }
+    
+    .network-header h1 {
+        font-size: 18px;
+    }
+
+    .network-user-card {
+        padding: 12px 16px;
+    }
+    
+    .card-avatar {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .card-name {
+        font-size: 15px;
+    }
+    
+    .card-headline {
+        font-size: 13px;
+    }
+    
+    .btn-connect {
+        padding: 5px 12px;
+        font-size: 14px;
+    }
+    
+    .network-empty {
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .network-layout {
+        margin-top: 52px;
+    }
+    
+    .network-header {
+        padding: 12px;
+    }
+    
+    .network-header h1 {
+        font-size: 16px;
+    }
+    
+    .network-header p {
+        font-size: 13px;
+    }
+    
+    .network-card-body {
+        padding: 0 12px 12px;
+    }
+    
+    .network-card-avatar img {
+        width: 64px;
+        height: 64px;
+    }
+    
+    .network-card-name {
+        font-size: 15px;
+    }
+    
+    .btn-network-connect,
+    .btn-network-connected {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+}
+
+/* Dark Mode Styles for Network Page */
+[data-theme="dark"] .network-sidebar-card {
+    background: #161b22;
+    box-shadow: 0 0 0 1px #30363d, 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .sidebar-nav-item {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .sidebar-nav-item.active {
+    color: #f0f6fc;
+    border-left-color: #58a6ff;
+    background: rgba(88, 166, 255, 0.1);
+}
+
+[data-theme="dark"] .network-header {
+    background: #161b22;
+    box-shadow: 0 0 0 1px #30363d, 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .network-header h1 {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .network-header p {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .network-user-card {
+    background: #161b22;
+    box-shadow: 0 0 0 1px #30363d, 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .network-user-card:hover {
+    box-shadow: 0 0 0 1px #30363d, 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .network-card-name {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .network-card-name a {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .network-card-name a:hover {
+    color: #58a6ff;
+}
+
+[data-theme="dark"] .network-card-username {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .network-card-connections {
+    color: #8b949e;
+}
+
+[data-theme="dark"] .network-card-connections strong {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .network-card-badge {
+    color: #58a6ff;
+}
+
+[data-theme="dark"] .btn-network-connect {
+    background: #161b22;
+    color: #58a6ff;
+    border-color: #58a6ff;
+}
+
+[data-theme="dark"] .btn-network-connect:hover {
+    background: #58a6ff;
+    color: #0d1117;
+}
+
+[data-theme="dark"] .btn-network-connected {
+    background: #161b22;
+    color: #8b949e;
+    border-color: #30363d;
+}
+
+[data-theme="dark"] .btn-network-connected:hover {
+    background: #30363d;
+    border-color: #8b949e;
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .btn-network-message {
+    background: #161b22;
+    border-color: #30363d;
+    color: #8b949e;
+}
+
+[data-theme="dark"] .btn-network-message:hover {
+    background: #58a6ff;
+    border-color: #58a6ff;
+    color: #0d1117;
+}
+
+[data-theme="dark"] .btn-network-dismiss {
+    background: #161b22;
+    border-color: #30363d;
+    color: #8b949e;
+}
+
+[data-theme="dark"] .btn-network-dismiss:hover {
+    background: #30363d;
+    border-color: #8b949e;
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .network-empty {
+    background: #161b22;
+    box-shadow: 0 0 0 1px #30363d, 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .network-empty i {
+    color: #30363d;
+}
+
+[data-theme="dark"] .network-empty h2 {
+    color: #f0f6fc;
+}
+
+[data-theme="dark"] .network-empty p {
+    color: #8b949e;
+}

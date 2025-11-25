@@ -1,0 +1,616 @@
+/* Global Responsive Styles for All Pages */
+
+/* Profile Page Responsive */
+@media (max-width: 768px) {
+    .profile-container,
+    .profile-container-instagram {
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    .instagram-profile-header {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        border-radius: 0 !important;
+        padding: 20px 16px !important;
+        margin: 0 !important;
+    }
+    
+    .instagram-profile-pic img {
+        width: 100px !important;
+        height: 100px !important;
+    }
+    
+    .instagram-username-row {
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100%;
+    }
+    
+    .instagram-actions {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+    
+    .instagram-stats {
+        justify-content: space-around !important;
+        width: 100% !important;
+    }
+    
+    .profile-about-card {
+        border-radius: 0 !important;
+        margin: 0 0 8px 0 !important;
+    }
+    
+    .profile-tabs {
+        border-radius: 0 !important;
+        margin: 0 0 8px 0 !important;
+    }
+    
+    .profile-content .post-card {
+        border-radius: 0 !important;
+        margin: 0 0 8px 0 !important;
+    }
+}
+
+/* Network/Users Page Responsive */
+@media (max-width: 768px) {
+    .network-layout {
+        grid-template-columns: 1fr !important;
+        margin-top: 56px !important;
+        padding: 0 !important;
+        gap: 8px !important;
+    }
+    
+    .network-sidebar {
+        display: none !important;
+    }
+    
+    .network-header {
+        border-radius: 0 !important;
+        margin: 0 !important;
+    }
+    
+    .network-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+    
+    .network-user-card {
+        border-radius: 0 !important;
+    }
+    
+    .network-empty {
+        border-radius: 0 !important;
+    }
+}
+
+/* Projects Page Responsive */
+@media (max-width: 768px) {
+    .projects-container {
+        padding: 0 !important;
+        margin-top: 56px !important;
+    }
+    
+    .projects-header {
+        border-radius: 0 !important;
+        padding: 16px !important;
+        margin: 0 0 8px 0 !important;
+    }
+    
+    .projects-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+    
+    .project-card {
+        border-radius: 0 !important;
+        margin: 0 !important;
+    }
+    
+    .matched-projects-section,
+    .my-projects-section {
+        margin: 0 0 8px 0 !important;
+    }
+    
+    .section-header {
+        border-radius: 0 !important;
+        padding: 16px !important;
+    }
+}
+
+/* Jobs Page Responsive */
+@media (max-width: 768px) {
+    .jobs-layout {
+        grid-template-columns: 1fr !important;
+        margin-top: 56px !important;
+        padding: 0 !important;
+        gap: 8px !important;
+    }
+    
+    .jobs-sidebar {
+        display: none !important;
+    }
+    
+    .jobs-main {
+        gap: 8px !important;
+    }
+    
+    .jobs-header {
+        border-radius: 0 !important;
+        padding: 16px !important;
+        margin: 0 !important;
+    }
+    
+    .jobs-header h1 {
+        font-size: 20px !important;
+        margin-bottom: 12px !important;
+    }
+    
+    .jobs-search {
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin-bottom: 0 !important;
+    }
+    
+    .jobs-search input {
+        width: 100% !important;
+        padding: 10px 12px !important;
+        font-size: 14px !important;
+    }
+    
+    .jobs-search button {
+        width: 100% !important;
+        padding: 10px 16px !important;
+        min-height: 44px !important;
+    }
+    
+    .job-card {
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 16px !important;
+    }
+    
+    .job-header {
+        flex-direction: row !important;
+        gap: 12px !important;
+    }
+    
+    .job-logo {
+        width: 48px !important;
+        height: 48px !important;
+        flex-shrink: 0 !important;
+    }
+    
+    .job-info {
+        flex: 1 !important;
+        min-width: 0 !important;
+    }
+    
+    .job-info h3 {
+        font-size: 16px !important;
+        margin-bottom: 4px !important;
+    }
+    
+    .job-company {
+        font-size: 13px !important;
+        margin-bottom: 6px !important;
+    }
+    
+    .job-meta {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        font-size: 12px !important;
+    }
+    
+    .job-description {
+        font-size: 13px !important;
+        margin: 12px 0 !important;
+    }
+    
+    .job-skills {
+        gap: 6px !important;
+        margin: 12px 0 !important;
+    }
+    
+    .skill-tag {
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+    }
+    
+    .job-footer {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+        margin-top: 12px !important;
+        padding-top: 12px !important;
+    }
+    
+    .job-time {
+        font-size: 12px !important;
+    }
+    
+    .apply-btn,
+    .applied-badge {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 10px 20px !important;
+        min-height: 44px !important;
+    }
+    
+    /* Job Modal Responsive */
+    .job-modal {
+        padding: 0 !important;
+    }
+    
+    .job-modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        border-radius: 0 !important;
+        padding: 16px !important;
+        overflow-y: auto !important;
+    }
+    
+    /* Job Details Modal */
+    #jobDetailsModal .job-modal-content {
+        padding: 16px !important;
+    }
+    
+    #jobDetailsModal .job-modal-content > div:first-child {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+    
+    #jobDetailsModal .job-modal-content > div:first-child > div:first-child {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    
+    #detailLogo {
+        width: 56px !important;
+        height: 56px !important;
+    }
+    
+    #detailTitle {
+        font-size: 18px !important;
+    }
+    
+    #detailCompany {
+        font-size: 14px !important;
+    }
+    
+    #detailMeta {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        font-size: 12px !important;
+    }
+    
+    #jobDetailsModal .job-modal-content > div:nth-child(2) > div {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+    
+    #detailExperience,
+    #detailSalary,
+    #detailApplicants {
+        font-size: 14px !important;
+    }
+    
+    #detailDescription {
+        font-size: 14px !important;
+        line-height: 1.6 !important;
+    }
+    
+    #detailSkills {
+        gap: 6px !important;
+    }
+    
+    #jobDetailsModal .job-modal-content > div:last-child {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+    
+    #detailApplyBtn button,
+    #detailApplyBtn span {
+        width: 100% !important;
+        display: block !important;
+    }
+    
+    /* Post Job Modal */
+    #postJobModal .job-modal-content {
+        padding: 16px !important;
+    }
+    
+    #postJobModal h2 {
+        font-size: 20px !important;
+        margin-bottom: 16px !important;
+    }
+    
+    .form-group {
+        margin-bottom: 14px !important;
+    }
+    
+    .form-group label {
+        font-size: 13px !important;
+        margin-bottom: 4px !important;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 10px !important;
+        font-size: 14px !important;
+    }
+    
+    .form-group textarea {
+        min-height: 80px !important;
+    }
+    
+    .form-actions {
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin-top: 16px !important;
+    }
+    
+    .form-actions button {
+        width: 100% !important;
+        padding: 12px 20px !important;
+        min-height: 44px !important;
+    }
+    
+    .post-job-btn {
+        padding: 12px !important;
+        min-height: 44px !important;
+    }
+}
+
+/* Snippets Page Responsive */
+@media (max-width: 768px) {
+    .snippets-container {
+        padding: 0 !important;
+        margin-top: 56px !important;
+    }
+    
+    .snippets-header {
+        border-radius: 0 !important;
+        padding: 16px !important;
+        margin: 0 0 8px 0 !important;
+    }
+    
+    .snippets-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+    
+    .snippet-card {
+        border-radius: 0 !important;
+    }
+}
+
+/* Settings Page Responsive */
+@media (max-width: 768px) {
+    .settings-container {
+        padding: 0 !important;
+        margin-top: 56px !important;
+    }
+    
+    .settings-card {
+        border-radius: 0 !important;
+        margin: 0 0 8px 0 !important;
+        padding: 16px !important;
+    }
+    
+    .settings-section {
+        padding: 16px 0 !important;
+    }
+}
+
+/* Notifications Page Responsive */
+@media (max-width: 768px) {
+    .notifications-container {
+        padding: 0 !important;
+        margin-top: 56px !important;
+    }
+    
+    .notifications-header {
+        border-radius: 0 !important;
+        padding: 16px !important;
+    }
+    
+    .notification-card {
+        border-radius: 0 !important;
+        margin: 0 0 8px 0 !important;
+    }
+}
+
+/* Connections Page Responsive */
+@media (max-width: 768px) {
+    .connections-container {
+        padding: 0 !important;
+        margin-top: 56px !important;
+    }
+    
+    .connections-header {
+        border-radius: 0 !important;
+        padding: 16px !important;
+    }
+    
+    .connections-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+    
+    .connection-card {
+        border-radius: 0 !important;
+    }
+}
+
+/* Small Mobile (480px) */
+@media (max-width: 480px) {
+    .profile-container-instagram,
+    .network-layout,
+    .projects-container,
+    .jobs-layout,
+    .snippets-container,
+    .settings-container,
+    .notifications-container,
+    .connections-container {
+        margin-top: 52px !important;
+    }
+    
+    .instagram-profile-header {
+        padding: 16px 12px !important;
+    }
+    
+    .instagram-profile-pic img {
+        width: 80px !important;
+        height: 80px !important;
+    }
+    
+    .instagram-username {
+        font-size: 18px !important;
+    }
+    
+    .instagram-stats {
+        gap: 12px !important;
+    }
+    
+    .instagram-btn-edit,
+    .instagram-btn-follow,
+    .instagram-btn-following,
+    .instagram-btn-message {
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+        min-height: 36px !important;
+        touch-action: manipulation !important;
+    }
+    
+    .network-header,
+    .projects-header,
+    .jobs-header,
+    .snippets-header,
+    .settings-card,
+    .notifications-header,
+    .connections-header {
+        padding: 12px !important;
+    }
+    
+    /* Jobs Page Small Mobile */
+    .jobs-header h1 {
+        font-size: 18px !important;
+    }
+    
+    .job-card {
+        padding: 12px !important;
+    }
+    
+    .job-logo {
+        width: 40px !important;
+        height: 40px !important;
+    }
+    
+    .job-info h3 {
+        font-size: 15px !important;
+    }
+    
+    .job-company {
+        font-size: 12px !important;
+    }
+    
+    .job-meta {
+        font-size: 11px !important;
+    }
+    
+    .job-description {
+        font-size: 12px !important;
+    }
+    
+    .skill-tag {
+        padding: 3px 8px !important;
+        font-size: 11px !important;
+    }
+    
+    #detailLogo {
+        width: 48px !important;
+        height: 48px !important;
+    }
+    
+    #detailTitle {
+        font-size: 16px !important;
+    }
+    
+    #postJobModal h2 {
+        font-size: 18px !important;
+    }
+}
+
+/* Mobile Button Touch Optimization */
+@media (max-width: 768px) {
+    button,
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-connect,
+    .btn-follow,
+    .btn-message,
+    .engage-btn,
+    .composer-btn,
+    .nav-btn,
+    .instagram-btn-follow-small,
+    .instagram-btn-following-small {
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Ensure minimum touch target size */
+    .engage-btn,
+    .composer-btn,
+    .nav-btn {
+        min-height: 44px !important;
+        min-width: 44px !important;
+    }
+    
+    /* Fix button pointer events */
+    button:active,
+    .btn:active,
+    .btn-primary:active,
+    .engage-btn:active {
+        transform: scale(0.98);
+        transition: transform 0.1s;
+    }
+}
+
+/* Touch Device Specific Fixes */
+@media (hover: none) and (pointer: coarse) {
+    /* All interactive elements */
+    button,
+    a,
+    .clickable,
+    .engage-btn,
+    .composer-btn,
+    .btn-connect,
+    .btn-follow,
+    .instagram-btn-follow-small,
+    .instagram-btn-following-small {
+        cursor: pointer !important;
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1) !important;
+        touch-action: manipulation !important;
+    }
+    
+    /* Minimum touch targets */
+    button,
+    .btn,
+    .engage-btn,
+    .composer-btn {
+        min-height: 44px !important;
+        min-width: 44px !important;
+    }
+}

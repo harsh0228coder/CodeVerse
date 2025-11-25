@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - CodeVerse</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='loader.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='toast.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    <div id="page-loader">
+        <div class="loader-logo">CodeVerse</div>
+        <div class="loader-spinner"></div>
+    </div>
+    {% include 'navbar.html' %}
+
+    <main class="main" style="margin-top: 52px;">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div style="margin: 20px 0;">
+                  {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+            
+            <div class="profile-container-instagram">
+                <!-- Instagram Style Profile Header -->
+                <div class="instagram-profile-header">
+                    <div class="instagram-profile-pic">
+                        <img src="{{ user['profile_image'] if user['profile_image'] else 'https://ui-avatars.com/api/?name=' + user['username'] + '&background=random&size=150' }}" alt="Profile">
+                    </div>
+                    
+                    <div class="instagram-profile-info">
+                        <div class="instagram-username-row">
+                            <h1 class="instagram-username">{{ user['username'] }}</h1>
+                            <span class="instagram-verified"></span>
+                            <div class="instagram-actions" data-user-id="{{ user['id'] }}">
+                                {% if is_own_profile %}
+                                <a href="{{ url_for('edit_profile') }}" class="instagram-btn-edit">Edit profile</a>
+                                <a href="{{ url_for('settings') }}" class="instagram-btn-settings">
+                                    <i class="fas fa-cog"></i>
+                                </a>
+                                {% else %}
+                                    {% if is_connected %}
+                                    <button class="instagram-btn-following" id="connect-btn" onclick="disconnectUserProfile({{ user['id'] }})">
+                                        <i class="fas fa-user-check"></i> Connected
+                                    </button>
+                                    <a href="{{ url_for('messages', username=user['username']) }}" class="instagram-btn-message">Message</a>
+                                    {% else %}
+                                    <button class="instagram-btn-follow" id="connect-btn" onclick="connectUserProfile({{ user['id'] }})" data-connected-to-you="{{ connected_to_you }}">
+                                        <i class="fas fa-user-plus"></i> {{ 'Connect Back' if connected_to_you else 'Connect' }}
+                                    </button>
+                                    <a href="{{ url_for('messages', username=user['username']) }}" class="instagram-btn-message">Message</a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="instagram-stats">
+                            <span class="instagram-stat"><strong>{{ posts_count }}</strong> Posts</span>
+                            <a href="{{ url_for('connections_page', username=user['username']) }}" class="instagram-stat instagram-stat-clickable" style="text-decoration: none; color: inherit;">
+                                <strong id="connections-count">{{ connections_count }}</strong> Connections
+                            </a>
+                            {% if is_own_profile %}
+                            <span class="instagram-stat instagram-stat-clickable" onclick="showProfileViews()">
+                                <strong>{{ profile_views_count }}</strong> Profile views
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        
+                        
+                        <div class="instagram-bio">
+                            <div class="instagram-fullname">{{ user['full_name'] if user['full_name'] else user['username'] }}</div>
+                            {% if user['show_email'] and user['email'] %}
+                            <div class="profile-info-divider"></div>
+                            <div class="instagram-bio-text"><i class="fas fa-envelope"></i> {{ user['email'] }}</div>
+                            {% endif %}
+                            {% if user['bio'] %}
+                            <div class="profile-info-divider"></div>
+                            <div class="instagram-bio-text">{{ user['bio'] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                
+
+                <!-- Skills Section -->
+                <div class="profile-about-card" style="background: white; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="font-size: 20px; font-weight: 600; color: rgba(0,0,0,0.9); margin: 0;"><i class="fas fa-code"></i> Skills</h3>
+                        {% if is_own_profile %}
+                        <button onclick="showAddSkillModal()" style="padding: 6px 16px; background: #0a66c2; color: white; border: none; border-radius: 16px; cursor: pointer; font-size: 14px; font-weight: 600;"><i class="fas fa-plus"></i> Add Skill</button>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        {% if skills %}
+                            {% for skill in skills %}
+                            <div style="background: #f3f2ef; padding: 12px 16px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 600; color: rgba(0,0,0,0.9);">{{ skill.skill_name }}</span>
+                                <span style="color: rgba(0,0,0,0.6); font-size: 12px;">• {{ skill.proficiency }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <p style="color: rgba(0,0,0,0.6); font-size: 14px;">No skills added yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Achievements Section -->
+                <div class="profile-about-card" style="background: white; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 8px;">
+                    <h3 style="font-size: 20px; font-weight: 600; color: rgba(0,0,0,0.9); margin: 0 0 12px 0;"><i class="fas fa-trophy" style="color: #f59e0b;"></i> Achievements</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;">
+                        {% if achievements %}
+                            {% for achievement in achievements %}
+                            <div style="text-align: center; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white;">
+                                <i class="fas fa-medal" style="font-size: 32px; margin-bottom: 8px;"></i>
+                                <p style="font-weight: 600; font-size: 14px; margin: 0 0 4px 0;">{{ achievement.badge_name }}</p>
+                                <p style="font-size: 11px; opacity: 0.9; margin: 0;">{{ achievement.description }}</p>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div style="text-align: center; padding: 20px; background: #f3f2ef; border-radius: 8px; grid-column: 1 / -1;">
+                            <i class="fas fa-medal" style="font-size: 32px; color: #0a66c2; margin-bottom: 8px;"></i>
+                            <p style="font-size: 12px; color: rgba(0,0,0,0.6); margin: 0;">Start posting to earn achievements!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="profile-tabs">
+                    <button class="tab-btn active">Posts</button>
+                    <button class="tab-btn">Photos</button>
+                    <button class="tab-btn">Videos</button>
+                </div>
+
+                <div class="profile-content">
+                    {% if posts %}
+                        {% for post in posts %}
+                        <div class="post-card" data-post-id="{{ post['id'] }}" id="post-{{ post['id'] }}">
+                            <div class="post-header">
+                                <img src="{{ user['profile_image'] if user['profile_image'] else 'https://ui-avatars.com/api/?name=' + user['username'] + '&background=random&size=48' }}" alt="Profile">
+                                <div class="post-user-info">
+                                    <h4>{{ user['full_name'] if user['full_name'] else user['username'] }}</h4>
+                                    <p>@{{ user['username'] }} • <span class="post-time" data-timestamp="{{ post['created_at'] }}">{{ post['created_at'] }}</span></p>
+                                </div>
+                                {% if user['id'] == session.get('user_id') %}
+                                <button class="post-delete-btn" onclick="deletePost({{ post['id'] }})" title="Delete post">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                            <div class="post-content">
+                                {% if post['content'] %}
+                                <p>{{ post['content'] }}</p>
+                                {% endif %}
+                                {% if post['tags'] %}
+                                <div class="post-tags">
+                                    {% for tag in post['tags'].split() %}
+                                    <span class="post-tag">{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if post['code'] %}
+                                <div class="post-code-block">
+                                    <div class="code-header">
+                                        <span class="code-language-label">{{ post['code_language']|upper if post['code_language'] else 'CODE' }}</span>
+                                        <button class="code-copy-btn" onclick="copyCode(this)" title="Copy code"><i class="fas fa-copy"></i> Copy</button>
+                                    </div>
+                                    <pre class="code-content"><code>{{ post['code'] }}</code></pre>
+                                </div>
+                                {% endif %}
+                                {% if post['image_url'] %}
+                                <img src="{{ post['image_url'] }}" alt="Post image" class="post-image">
+                                {% endif %}
+                            </div>
+                            <div class="post-engagement">
+                                <div class="engagement-stats">
+                                    <span class="clickable-stat" onclick="showLikes({{ post['id'] }})">{{ post['likes_count'] }} likes</span> • 
+                                    <span class="clickable-stat" onclick="showComments({{ post['id'] }})">{{ post['comments_count'] }} comments</span> • 
+                                    <span>0 shares</span>
+                                </div>
+                                <div class="engagement-actions">
+                                    <button class="engage-btn like-btn {% if post['user_liked'] %}liked{% endif %}" 
+                                            onclick="toggleLikeDB(this, {{ post['id'] }})">
+                                        <i class="{% if post['user_liked'] %}fas{% else %}far{% endif %} fa-heart"></i> Like
+                                    </button>
+                                    <button class="engage-btn" onclick="toggleCommentBox({{ post['id'] }})">
+                                        <i class="far fa-comment"></i> Comment
+                                    </button>
+                                    <button class="engage-btn" onclick="sharePost()">
+                                        <i class="fas fa-share"></i> Share
+                                    </button>
+                                </div>
+                                <div class="comment-box" id="commentBox{{ post['id'] }}" style="display: none; margin-top: 15px;">
+                                    <textarea id="commentText{{ post['id'] }}" placeholder="Write a comment..." style="width: 100%; padding: 10px; border: 1px solid #dbdbdb; border-radius: 8px; resize: vertical; min-height: 60px;"></textarea>
+                                    <button onclick="postCommentDB({{ post['id'] }})" style="margin-top: 10px; padding: 8px 16px; background: #0095f6; color: white; border: none; border-radius: 8px; cursor: pointer;">Post Comment</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="text-align: center; margin-top: 20px;">No posts yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Likes Modal -->
+    <div class="modal-overlay" id="likesModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Likes</h3>
+                <button class="modal-close" onclick="closeModal('likesModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="likesModalBody">
+                <div class="modal-loading"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div class="modal-overlay" id="commentsModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Comments</h3>
+                <button class="modal-close" onclick="closeModal('commentsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="commentsModalBody">
+                <div class="modal-loading"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connections Modal -->
+    <div class="modal-overlay" id="connectionsModal" style="display: none;">
+        <div class="modal followers-modal">
+            <div class="modal-header">
+                <h3>Connections</h3>
+                <button class="modal-close" onclick="closeModal('connectionsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="connectionsModalBody">
+                <div class="modal-loading"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Views Modal -->
+    <div class="modal-overlay" id="profileViewsModal" style="display: none;">
+        <div class="modal followers-modal">
+            <div class="modal-header">
+                <h3>Profile Views</h3>
+                <button class="modal-close" onclick="closeModal('profileViewsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="profileViewsModalBody">
+                <div class="modal-loading"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <style>
+        /* LinkedIn Style Profile */
+        .profile-container-instagram {
+            max-width: 1128px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .instagram-profile-header {
+            display: flex;
+            margin-bottom: 24px;
+            align-items: flex-start;
+            gap: 24px;
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .instagram-profile-pic {
+            flex-shrink: 0;
+            
+        }
+
+        .instagram-profile-pic img {
+            width: 152px;
+            height: 152px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+        }
+
+        .instagram-profile-info {
+            flex: 1;
+            padding-top: 0;
+        }
+
+        .instagram-username-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 20px;
+        }
+
+        .instagram-username {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 30px;
+            margin: 0;
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        .instagram-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .instagram-btn-edit,
+        .instagram-btn-follow,
+        .instagram-btn-following,
+        .instagram-btn-message {
+            padding: 8px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 1px solid #0a66c2;
+            background: transparent;
+            color: #0a66c2;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .instagram-btn-edit:hover,
+        .instagram-btn-message:hover,
+        .instagram-btn-following:hover {
+            background: rgba(112, 181, 249, 0.15);
+            border-width: 2px;
+            padding: 7px 19px;
+        }
+
+        .instagram-btn-follow {
+            background: #0a66c2;
+            color: white;
+            border-color: #0a66c2;
+        }
+
+        .instagram-btn-follow:hover {
+            background: #004182;
+        }
+
+        .instagram-btn-settings {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 1px solid #0a66c2;
+            background: transparent;
+            color: #0a66c2;
+            transition: all 0.2s ease;
+        }
+
+        .instagram-btn-settings:hover {
+            background: rgba(112, 181, 249, 0.15);
+            border-width: 2px;
+            padding: 7px 11px;
+        }
+
+        .instagram-stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 16px;
+            margin-top: 8px;
+        }
+
+        .instagram-stat {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        .profile-info-divider {
+            width: 100%;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.08);
+            margin: 12px 0;
+        }
+
+        .instagram-stat strong {
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            font-size: 16px;
+        }
+
+        .instagram-stat-clickable {
+            cursor: pointer;
+            transition: opacity 0.1s ease;
+        }
+
+        .instagram-stat-clickable:hover {
+            opacity: 0.6;
+        }
+
+        .instagram-bio {
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        .instagram-fullname {
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .instagram-bio-text {
+            color: rgba(0, 0, 0, 0.9);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .instagram-divider {
+            border-top: 1px solid #dbdbdb;
+            margin: 44px 0 0 0;
+        }
+
+        .profile-tabs {
+            display: flex;
+            justify-content: start;
+            gap: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            padding: 16px 24px;
+            border: none;
+            background: transparent;
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+
+        .tab-btn.active {
+            color: #0a66c2;
+            border-bottom-color: #0a66c2;
+        }
+
+        .tab-btn:hover {
+            color: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .profile-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .flash-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .btn-follow-profile, .btn-unfollow-profile {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-follow-profile {
+            background: #0095f6;
+            color: white;
+        }
+
+        .btn-follow-profile:hover {
+            background: #0081d9;
+        }
+
+        .btn-unfollow-profile {
+            background: #dbdbdb;
+            color: #262626;
+        }
+
+        .btn-unfollow-profile:hover {
+            background: #ed4956;
+            color: white;
+        }
+
+        .post-delete-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #8e8e8e;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+        }
+
+        .post-delete-btn:hover {
+            background: #ffefef;
+            color: #ed4956;
+        }
+
+        .post-delete-btn i {
+            font-size: 14px;
+        }
+
+        /* LinkedIn-style Connect Button Animation */
+        #connect-btn {
+            transition: all 0.3s ease;
+        }
+
+        #connect-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        #connections-count {
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+        
+        /* Responsive Profile */
+        @media (max-width: 768px) {
+            .profile-container-instagram {
+                padding: 0;
+            }
+            
+            .instagram-profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                border-radius: 0;
+                padding: 20px 16px;
+            }
+            
+            .instagram-profile-pic img {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .instagram-profile-info {
+                width: 100%;
+            }
+            
+            .instagram-username-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .instagram-username {
+                font-size: 20px;
+            }
+            
+            .instagram-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .instagram-btn-edit,
+            .instagram-btn-follow,
+            .instagram-btn-following,
+            .instagram-btn-message {
+                flex: 1;
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .instagram-stats {
+                justify-content: space-around;
+                width: 100%;
+            }
+            
+            .instagram-stat {
+                font-size: 13px;
+            }
+            
+            .profile-about-card {
+                border-radius: 0 !important;
+                padding: 16px !important;
+            }
+            
+            .profile-tabs {
+                border-radius: 0;
+            }
+            
+            .tab-btn {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+            
+            .post-card {
+                border-radius: 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .instagram-profile-header {
+                padding: 16px 12px;
+            }
+            
+            .instagram-profile-pic img {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .instagram-username {
+                font-size: 18px;
+            }
+            
+            .instagram-stats {
+                gap: 16px;
+            }
+            
+            .instagram-stat {
+                font-size: 12px;
+            }
+            
+            .instagram-stat strong {
+                font-size: 14px;
+            }
+            
+            .instagram-btn-edit,
+            .instagram-btn-follow,
+            .instagram-btn-following,
+            .instagram-btn-message {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            
+            .profile-about-card {
+                padding: 12px !important;
+            }
+            
+            .tab-btn {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+
+    <script>
+        // Connect with user from profile page - LinkedIn style animation
+        function connectUserProfile(userId) {
+            const button = document.getElementById('connect-btn');
+            const originalHTML = button.innerHTML;
+            const connectedToYou = button.getAttribute('data-connected-to-you');
+            
+            // LinkedIn-style loading animation
+            button.disabled = true;
+            button.style.opacity = '0.7';
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            
+            fetch('/api/connect/' + userId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // LinkedIn-style success animation
+                    button.innerHTML = '<i class="fas fa-check"></i> Connected!';
+                    button.style.background = '#057642';
+                    button.style.opacity = '1';
+                    
+                    // Smooth transition to final state
+                    setTimeout(() => {
+                        button.className = 'instagram-btn-following';
+                        button.innerHTML = '<i class="fas fa-user-check"></i> Connected';
+                        button.style.background = '';
+                        button.setAttribute('onclick', 'disconnectUserProfile(' + userId + ')');
+                        button.setAttribute('data-connected-to-you', connectedToYou);
+                        button.disabled = false;
+                        
+                        // Update connections count with animation
+                        const connectionsCount = document.getElementById('connections-count');
+                        connectionsCount.style.transform = 'scale(1.2)';
+                        connectionsCount.textContent = data.connections_count;
+                        setTimeout(() => {
+                            connectionsCount.style.transform = 'scale(1)';
+                        }, 300);
+                    }, 800);
+                } else {
+                    button.innerHTML = originalHTML;
+                    button.style.opacity = '1';
+                    button.disabled = false;
+                    alert(data.message || 'Failed to connect with user');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                button.innerHTML = originalHTML;
+                button.style.opacity = '1';
+                button.disabled = false;
+                alert('An error occurred while connecting');
+            });
+        }
+
+        // Disconnect from user from profile page
+        function disconnectUserProfile(userId) {
+            fetch('/api/disconnect/' + userId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update button
+                    const button = document.getElementById('connect-btn');
+                    const connectedToYou = button.getAttribute('data-connected-to-you') === 'True';
+                    button.className = 'instagram-btn-follow';
+                    button.innerHTML = connectedToYou ? '<i class="fas fa-user-plus"></i> Connect Back' : '<i class="fas fa-user-plus"></i> Connect';
+                    button.setAttribute('onclick', 'connectUserProfile(' + userId + ')');
+                    
+                    // Update connections count with animation
+                    const connectionsCount = document.getElementById('connections-count');
+                    connectionsCount.style.transform = 'scale(1.2)';
+                    connectionsCount.textContent = data.connections_count;
+                    setTimeout(() => {
+                        connectionsCount.style.transform = 'scale(1)';
+                    }, 300);
+                } else {
+                    alert(data.message || 'Failed to disconnect from user');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while disconnecting');
+            });
+        }
+
+        // Like functionality with database persistence
+        function toggleLikeDB(button, postId) {
+            const icon = button.querySelector('i');
+            const postEngagement = button.closest('.post-engagement');
+            const likesCountElement = postEngagement.querySelector('.clickable-stat');
+            const isLiked = icon.classList.contains('fas');
+            
+            // Determine API endpoint
+            const endpoint = isLiked ? `/api/unlike/${postId}` : `/api/like/${postId}`;
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update UI based on server response
+                    if (isLiked) {
+                        // Unlike
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        button.style.color = '';
+                        button.classList.remove('liked');
+                    } else {
+                        // Like
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        button.style.color = '#ed4956';
+                        button.classList.add('liked');
+                    }
+                    // Update likes count text
+                    if (likesCountElement) {
+                        likesCountElement.textContent = `${data.likes_count} likes`;
+                    }
+                } else {
+                    alert(data.message || 'Failed to update like');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating like');
+            });
+        }
+
+        // Toggle comment box
+        function toggleCommentBox(postId) {
+            const commentBox = document.getElementById('commentBox' + postId);
+            if (commentBox.style.display === 'none') {
+                commentBox.style.display = 'block';
+                commentBox.querySelector('textarea').focus();
+            } else {
+                commentBox.style.display = 'none';
+            }
+        }
+
+        // Post comment with database persistence
+        function postCommentDB(postId) {
+            const textarea = document.getElementById('commentText' + postId);
+            const commentText = textarea.value.trim();
+            
+            if (!commentText) {
+                alert('Please write a comment first!');
+                return;
+            }
+            
+            fetch(`/api/comment/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ comment_text: commentText })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Clear textarea
+                    textarea.value = '';
+                    document.getElementById('commentBox' + postId).style.display = 'none';
+                    
+                    // Update comment count in the engagement stats for this specific post
+                    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
+                    const commentsCount = postCard.querySelector('.clickable-stat:nth-child(2)');
+                    if (commentsCount) {
+                        commentsCount.textContent = `${data.comments_count} comments`;
+                    }
+                    
+                    // Show success message
+                    alert('Comment posted successfully!');
+                    
+                    // Optionally reload to show the new comment
+                    location.reload();
+                } else {
+                    alert(data.message || 'Failed to post comment');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while posting comment');
+            });
+        }
+
+        // Share post
+        function sharePost() {
+            alert('Share functionality coming soon!');
+            // In the future, this could open a share modal or copy link to clipboard
+        }
+
+        // Copy code to clipboard
+        function copyCode(button) {
+            const codeBlock = button.closest('.post-code-block');
+            const codeContent = codeBlock.querySelector('.code-content code').textContent;
+            
+            navigator.clipboard.writeText(codeContent).then(() => {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                button.style.color = '#00ba34';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.style.color = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy code:', err);
+                alert('Failed to copy code to clipboard');
+            });
+        }
+
+        // Format date time for posts and notifications
+        function formatDateTime(timestamp) {
+            // Handle SQLite timestamp format (YYYY-MM-DD HH:MM:SS)
+            // SQLite stores in localtime, parse it as local time
+            const parts = timestamp.split(' ');
+            if (parts.length !== 2) return timestamp;
+            
+            const [datePart, timePart] = parts;
+            const [year, month, day] = datePart.split('-');
+            const [hour, minute, second] = timePart.split(':');
+            
+            // Create date object in local timezone
+            const date = new Date(year, month - 1, day, hour, minute, second || 0);
+            const now = new Date();
+            
+            // Check if date is valid
+            if (isNaN(date.getTime())) {
+                return timestamp; // Return original if parsing fails
+            }
+            
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            // Compact format like messages (Just now, 5m, 3h, 2d, Jan 15)
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m`;
+            if (diffHours < 24) return `${diffHours}h`;
+            if (diffDays < 7) return `${diffDays}d`;
+            
+            // Show local date for older notifications
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Format all post timestamps on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const postTimes = document.querySelectorAll('.post-time');
+            postTimes.forEach(timeElement => {
+                const timestamp = timeElement.getAttribute('data-timestamp');
+                if (timestamp) {
+                    timeElement.textContent = formatDateTime(timestamp);
+                }
+            });
+        });
+
+
+    </script>
+
+
+
+    <script>
+        // Delete post
+        function deletePost(postId) {
+            if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+                return;
+            }
+
+            fetch(`/api/delete-post/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the post from the DOM with animation
+                    const postCard = document.getElementById(`post-${postId}`);
+                    if (postCard) {
+                        postCard.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                        postCard.style.opacity = '0';
+                        postCard.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            postCard.remove();
+                            // Check if there are no posts left
+                            const postsContainer = document.querySelector('.profile-content');
+                            if (postsContainer && !postsContainer.querySelector('.post-card')) {
+                                postsContainer.innerHTML = '<div class="empty-state"><i class="fas fa-image fa-4x"></i><h2>No Posts Yet</h2><p>Posts will appear here once they are created</p></div>';
+                            }
+                        }, 300);
+                    }
+                    // Show success message
+                    alert('Post deleted successfully!');
+                } else {
+                    alert(data.message || 'Failed to delete post');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the post');
+            });
+        }
+    </script>
+
+    <!-- Add Skill Modal -->
+    <div class="modal-overlay" id="addSkillModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add Skill</h3>
+                <button class="modal-close" onclick="closeModal('addSkillModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="skillName" placeholder="Skill name (e.g., Python, JavaScript)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+                <select id="skillProficiency" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate" selected>Intermediate</option>
+                    <option value="expert">Expert</option>
+                </select>
+                <button onclick="addSkill()" style="padding: 10px 24px; background: #0a66c2; color: white; border: none; border-radius: 16px; cursor: pointer; font-weight: 600;">Add Skill</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = {{ user.id }};
+
+        function showAddSkillModal() {
+            const modal = document.getElementById('addSkillModal');
+            modal.style.display = 'flex';
+            modal.style.visibility = 'visible';
+            modal.style.opacity = '1';
+        }
+
+        function addSkill() {
+            const name = document.getElementById('skillName').value.trim();
+            const proficiency = document.getElementById('skillProficiency').value;
+            if (!name) return alert('Please enter skill name');
+
+            fetch('/api/skills/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({skill_name: name, proficiency: proficiency})
+            })
+            .then(r => r.json())
+            .then(d => {
+                if(d.success) {
+                    location.reload();
+                } else {
+                    alert(d.message || 'Failed to add skill');
+                }
+            });
+        }
+
+        function endorseSkill(skillId, btn) {
+            fetch('/api/skills/' + skillId + '/endorse', {method: 'POST'})
+            .then(r => r.json())
+            .then(d => {
+                if(d.success) {
+                    btn.style.background = '#0a66c2';
+                    btn.style.color = 'white';
+                    btn.querySelector('span').textContent = d.count;
+                }
+            });
+        }
+
+
+    </script>
+
+    <script src="{{ url_for('static', filename='loader.js') }}"></script>
+    <script src="{{ url_for('static', filename='toast.js') }}"></script>
+    <script src="{{ url_for('static', filename='image-fallback.js') }}"></script>
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='modals.js') }}"></script>
+    <script src="{{ url_for('static', filename='search.js') }}"></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

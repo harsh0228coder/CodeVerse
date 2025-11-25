@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Project - CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f3f2ef; }
+        .create-container { max-width: 700px; margin: 70px auto 20px; padding: 20px; }
+        .create-card { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+        .create-header { font-size: 24px; font-weight: 600; color: #000; margin-bottom: 24px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #000; font-size: 14px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #0a66c2; }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e0e0e0; }
+        .btn-cancel { background: white; color: #666; padding: 10px 24px; border: 1px solid #ccc; border-radius: 24px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
+        .btn-create { background: #0a66c2; color: white; padding: 10px 24px; border: none; border-radius: 24px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+        .btn-create:hover { background: #004182; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="create-container">
+        <div class="create-card">
+            <div class="create-header">Create New Project</div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label>Project Title *</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea id="description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Required Skills (comma-separated)</label>
+                    <input type="text" id="skills" placeholder="Python, React, Node.js">
+                </div>
+                <div class="form-group">
+                    <label>Max Team Members</label>
+                    <input type="number" id="maxMembers" value="5" min="2" max="20">
+                </div>
+                <div class="form-actions">
+                    <a href="/projects" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-create">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                required_skills: document.getElementById('skills').value,
+                max_members: parseInt(document.getElementById('maxMembers').value)
+            };
+
+            const response = await fetch('/api/projects/create', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('Project created successfully!');
+                window.location.href = '/projects';
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

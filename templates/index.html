@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeVerse - Modern Social Platform</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='loader.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='toast.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home-styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='stories.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body data-user-id="{{ session.get('user_id', 0) }}">
+    <div id="page-loader">
+        <div class="loader-logo">CodeVerse</div>
+        <div class="loader-spinner"></div>
+    </div>
+    {% include 'navbar.html' %}
+
+    <main class="main" style="margin-top: 52px;">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div style="margin: 20px 0;">
+                  {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+            
+            <div class="linkedin-layout">
+                <aside class="linkedin-sidebar-left">
+                    <div class="user-profile">
+                        <a href="{{ url_for('profile') }}" style="display: block;">
+                            <img src="{{ user_data.profile_image if user_data and user_data.profile_image else 'https://ui-avatars.com/api/?name=' + session.get('username', 'User') + '&background=random&size=64' }}" alt="Profile" style="cursor: pointer;">
+                        </a>
+                        <div class="user-info">
+                            <a href="{{ url_for('profile') }}" style="text-decoration: none; color: inherit;">
+                                <h3 style="cursor: pointer;">{{ user_data.full_name if user_data and user_data.full_name else session['username'] }}</h3>
+                            </a>
+                            <p>@{{ session['username'] }}</p>
+                            {% if user_data and user_data.bio %}
+                            <p class="user-bio">{{ user_data.bio }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="linkedin-stats-card">
+                        <a href="{{ url_for('profile') }}" class="stat-item">
+                            <span class="stat-label">Profile viewers</span>
+                            <span class="stat-value">{{ user_data.profile_views_count if user_data else 0 }}</span>
+                        </a>
+                        <a href="{{ url_for('users_list') }}" class="stat-item">
+                            <span class="stat-label">Connections</span>
+                            <span class="stat-value">{{ user_data.connections_count if user_data else 0 }}</span>
+                        </a>
+                    </div>
+                </aside>
+
+                <section class="linkedin-feed">
+                    <!-- Stories Section -->
+                    <div class="stories-container" id="storiesContainer">
+                        <!-- Stories will be loaded here dynamically -->
+                    </div>
+                    
+                    <div class="linkedin-post-composer">
+                        <div class="composer-header">
+                            <img src="{{ user_data.profile_image if user_data and user_data.profile_image else 'https://ui-avatars.com/api/?name=' + session.get('username', 'User') + '&background=random&size=48' }}" alt="You" class="composer-avatar">
+                            <button class="composer-trigger" onclick="expandComposer()">
+                                Start a post
+                            </button>
+                        </div>
+                        <div class="composer-actions-row">
+                            <button class="composer-action-btn" onclick="expandComposer('photo')">
+                                <i class="fas fa-image" style="color: #378fe9;"></i>
+                                <span>Photo</span>
+                            </button>
+                            <button class="composer-action-btn" onclick="expandComposer('code')">
+                                <i class="fas fa-code" style="color: #5f9b41;"></i>
+                                <span>Code</span>
+                            </button>
+                            <button class="composer-action-btn" onclick="expandComposer()">
+                                <i class="fas fa-edit" style="color: #e16745;"></i>
+                                <span>Write article</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Expanded Composer Modal -->
+                    <div id="composer-modal" class="composer-modal" style="display: none;">
+                        <div class="composer-modal-content">
+                            <div class="composer-modal-header">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <img src="{{ user_data.profile_image if user_data and user_data.profile_image else 'https://ui-avatars.com/api/?name=' + session.get('username', 'User') + '&background=random&size=48' }}" alt="You" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+                                    <div>
+                                        <div style="font-weight: 600; color: #000;">{{ user_data.full_name if user_data and user_data.full_name else session['username'] }}</div>
+                                        <div style="font-size: 13px; color: #666;">Post to Anyone</div>
+                                    </div>
+                                </div>
+                                <button onclick="closeComposer()" style="background: none; border: none; font-size: 24px; color: #666; cursor: pointer; padding: 0; width: 32px; height: 32px;">&times;</button>
+                            </div>
+                            <div class="composer-modal-body">
+                                <textarea id="post-content" placeholder="What do you want to talk about?" style="width: 100%; min-height: 150px; border: none; outline: none; font-size: 16px; resize: none; font-family: inherit;"></textarea>
+                                <input type="text" id="post-tags" placeholder="Add hashtags (e.g., #coding #python)" style="width: 100%; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 12px; font-size: 14px;">
+                                <input type="hidden" id="post-image-url" value="">
+                                <input type="file" id="post-image-file" accept="image/*" style="display: none;">
+                                <div id="image-preview" style="display: none; margin-top: 12px; position: relative;">
+                                    <img src="" alt="Preview" style="max-width: 100%; border-radius: 8px;">
+                                    <button type="button" id="remove-image" style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer;"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div id="code-editor-section" style="display: none; margin-top: 12px; padding: 12px; background: #f3f6f8; border-radius: 8px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                        <label style="font-weight: 600; color: #000; font-size: 14px;">Add code snippet</label>
+                                        <button type="button" id="remove-code" style="background: none; border: none; color: #666; cursor: pointer; font-size: 14px;"><i class="fas fa-times"></i></button>
+                                    </div>
+                                    <select id="code-language" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 4px; margin-bottom: 8px; font-size: 14px;">
+                                        <option value="javascript">JavaScript</option>
+                                        <option value="python">Python</option>
+                                        <option value="java">Java</option>
+                                        <option value="cpp">C++</option>
+                                        <option value="csharp">C#</option>
+                                        <option value="html">HTML</option>
+                                        <option value="css">CSS</option>
+                                        <option value="sql">SQL</option>
+                                        <option value="bash">Bash</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <textarea id="code-content" placeholder="Paste your code here..." style="width: 100%; min-height: 120px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; background: white; resize: vertical;"></textarea>
+                                </div>
+                            </div>
+                            <div class="composer-modal-footer">
+                                <div class="composer-modal-actions">
+                                    <button class="composer-icon-btn" onclick="document.getElementById('post-image-file').click()" title="Add photo">
+                                        <i class="fas fa-image" style="color: #378fe9;"></i>
+                                    </button>
+                                    <button class="composer-icon-btn" onclick="toggleCodeEditor()" title="Add code">
+                                        <i class="fas fa-code" style="color: #5f9b41;"></i>
+                                    </button>
+                                </div>
+                                <button id="btn-create-post" class="composer-post-btn">Post</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if posts %}
+                        {% for post in posts %}
+                    <div class="post-card" data-post-id="{{ post['id'] }}" id="post-{{ post['id'] }}">
+                        <div class="post-header">
+                            <a href="{{ url_for('profile', username=post['username']) }}">
+                                <img src="{{ post['profile_image'] if post['profile_image'] else 'https://ui-avatars.com/api/?name=' + post['username'] + '&background=random&size=48' }}" alt="{{ post['username'] }}">
+                            </a>
+                            <div class="post-user-info">
+                                <h4>
+                                    <a href="{{ url_for('profile', username=post['username']) }}" style="color: inherit; text-decoration: none;">
+                                        {{ post['full_name'] if post['full_name'] else post['username'] }}
+                                    </a>
+                                </h4>
+                                <p>@{{ post['username'] }} • <span class="post-time" data-timestamp="{{ post['created_at'] }}">{{ post['created_at'] }}</span></p>
+                            </div>
+                            {% if post['user_id'] == session.get('user_id') %}
+                            <button class="post-delete-btn" onclick="deletePost({{ post['id'] }})" title="Delete post">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div class="post-content">
+                            {% if post['content'] %}
+                            <p>{{ post['content'] }}</p>
+                            {% endif %}
+                            {% if post['tags'] %}
+                            <div class="post-tags">
+                                {% for tag in post['tags'].split() %}
+                                <span class="post-tag">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% if post['code'] %}
+                            <div class="post-code-block">
+                                <div class="code-header">
+                                    <span class="code-language-label">{{ post['code_language']|upper if post['code_language'] else 'CODE' }}</span>
+                                    <button class="code-copy-btn" onclick="copyCode(this)" title="Copy code"><i class="fas fa-copy"></i> Copy</button>
+                                </div>
+                                <pre class="code-content"><code>{{ post['code'] }}</code></pre>
+                            </div>
+                            {% endif %}
+                            {% if post['image_url'] %}
+                            <img src="{{ post['image_url'] }}" alt="Post image" class="post-image">
+                            {% endif %}
+                        </div>
+                        <div class="post-engagement">
+                            <div class="engagement-stats">
+                                <span class="likes-count-{{ post['id'] }} clickable-stat" onclick="showLikes({{ post['id'] }})">{{ post['likes_count'] }} likes</span> • 
+                                <span class="comments-count-{{ post['id'] }} clickable-stat" onclick="showComments({{ post['id'] }})">{{ post['comments_count'] }} comments</span> • 
+                                <span>0 shares</span>
+                            </div>
+                            <div class="engagement-actions">
+                                <button class="engage-btn {% if post['user_liked'] %}liked{% endif %}" 
+                                        onclick="likePostHome(this, {{ post['id'] }})"
+                                        style="{% if post['user_liked'] %}color: #ed4956;{% endif %}">
+                                    <i class="{% if post['user_liked'] %}fas{% else %}far{% endif %} fa-heart"></i> Like
+                                </button>
+                                <button class="engage-btn" onclick="toggleCommentBoxHome({{ post['id'] }})">
+                                    <i class="far fa-comment"></i> Comment
+                                </button>
+                                <button class="engage-btn" onclick="alert('Share feature coming soon!')">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                            <div class="comment-box-home" id="commentBox-{{ post['id'] }}" style="display: none; margin-top: 15px; padding: 15px; background: #fafafa; border-radius: 8px;">
+                                <textarea id="commentText-{{ post['id'] }}" placeholder="Write a comment..." style="width: 100%; padding: 10px; border: 1px solid #dbdbdb; border-radius: 8px; resize: vertical; min-height: 60px;"></textarea>
+                                <button onclick="postCommentHome({{ post['id'] }})" style="margin-top: 10px; padding: 8px 16px; background: #0095f6; color: white; border: none; border-radius: 8px; cursor: pointer;">Post Comment</button>
+                            </div>
+                        </div>
+                    </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-state" style="text-align: center; padding: 40px; background: white; border-radius: 12px;">
+                        <i class="fas fa-newspaper fa-4x" style="color: #dbdbdb;"></i>
+                        <h2 style="margin: 20px 0; color: #262626;">No Posts Yet</h2>
+                        <p style="color: #8e8e8e;">Be the first to create a post! Visit your profile to get started.</p>
+                    </div>
+                    {% endif %}
+                </section>
+
+                <aside class="linkedin-sidebar-right">
+                    <div class="trending-section">
+                        <h3>Trending Now</h3>
+                        {% if trending_tags %}
+                            {% for tag, count in trending_tags %}
+                            <div class="trending-item">
+                                <span class="trend-topic">{{ tag }}</span>
+                                <span class="trend-posts">{{ count }} post{{ 's' if count != 1 else '' }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="trending-item">
+                                <span class="trend-topic" style="color: #94a3b8;">No trending tags yet</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="suggestions-section">
+                        <h3>People You May Know</h3>
+                        {% if suggested_users %}
+                            {% for user in suggested_users %}
+                            <div class="suggestion-card" data-user-id="{{ user['id'] }}">
+                                <a href="{{ url_for('profile', username=user['username']) }}">
+                                    <img src="{{ user['profile_image'] if user['profile_image'] else 'https://ui-avatars.com/api/?name=' + user['username'] + '&background=random&size=48' }}" alt="{{ user['username'] }}">
+                                </a>
+                                <div class="suggestion-info">
+                                    <h4>
+                                        <a href="{{ url_for('profile', username=user['username']) }}" style="color: inherit; text-decoration: none;">
+                                            {{ user['full_name'] if user['full_name'] else user['username'] }}
+                                        </a>
+                                    </h4>
+                                    <p>@{{ user['username'] }}</p>
+                                    <span class="mutual-friends">{{ user['connections_count'] }} connections</span>
+                                </div>
+                                {% if user['is_connected'] %}
+                                <button class="instagram-btn-following-small" onclick="disconnectUserSidebar({{ user['id'] }}, this)">Connected</button>
+                                {% else %}
+                                <button class="instagram-btn-follow-small" onclick="connectUserSidebar({{ user['id'] }}, this)">
+                                    {{ 'Connect Back' if user['connected_to_you'] else 'Connect' }}
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <p style="color: #8e8e8e; text-align: center; padding: 20px;">No users to suggest yet.</p>
+                        {% endif %}
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Likes Modal -->
+    <div class="modal-overlay" id="likesModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Likes</h3>
+                <button class="modal-close" onclick="closeModal('likesModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="likesModalBody">
+                <div class="modal-loading"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div class="modal-overlay" id="commentsModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Comments</h3>
+                <button class="modal-close" onclick="closeModal('commentsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="commentsModalBody">
+                <div class="modal-loading"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create Post</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="post-form">
+                    <textarea placeholder="What's on your mind?" id="postContent"></textarea>
+                    <div class="media-upload" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-image"></i>
+                        <span>Add photos or videos</span>
+                        <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;" onchange="previewMedia(this)">
+                    </div>
+                    <div class="media-preview" id="mediaPreview" style="display: none;">
+                        <img id="previewImage" alt="Preview">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="createPost()">Post</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+      .flash-message {
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .flash-message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      
+      .flash-message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+      
+      .flash-message.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      /* LinkedIn-style Post Composer */
+      .linkedin-post-composer {
+        background: white;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 8px;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.08);
+      }
+
+      .composer-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .composer-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .composer-trigger {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid rgba(0,0,0,0.15);
+        border-radius: 24px;
+        background: white;
+        text-align: left;
+        color: #666;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .composer-trigger:hover {
+        background: #f3f6f8;
+      }
+
+      .composer-actions-row {
+        display: flex;
+        justify-content: space-around;
+        padding-top: 8px;
+        border-top: 1px solid rgba(0,0,0,0.08);
+      }
+
+      .composer-action-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        background: none;
+        border: none;
+        color: #666;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background 0.2s;
+      }
+
+      .composer-action-btn:hover {
+        background: #f3f6f8;
+      }
+
+      .composer-action-btn i {
+        font-size: 20px;
+      }
+
+      /* Composer Modal */
+      .composer-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        z-index: 10001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.2s;
+      }
+
+      .composer-modal-content {
+        background: white;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 550px;
+        max-height: 90vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.3s;
+      }
+
+      .composer-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .composer-modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .composer-modal-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 20px;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .composer-modal-actions {
+        display: flex;
+        gap: 4px;
+      }
+
+      .composer-icon-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: none;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        transition: background 0.2s;
+      }
+
+      .composer-icon-btn:hover {
+        background: #f3f6f8;
+      }
+
+      .composer-post-btn {
+        padding: 10px 24px;
+        background: #0a66c2;
+        color: white;
+        border: none;
+        border-radius: 24px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .composer-post-btn:hover {
+        background: #004182;
+      }
+
+      .composer-post-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+
+      .post-delete-btn {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: #8e8e8e;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+      }
+
+      .post-delete-btn:hover {
+        background: #ffefef;
+        color: #ed4956;
+      }
+
+      .post-delete-btn i {
+        font-size: 14px;
+      }
+    </style>
+
+    <script>
+        // Like/Unlike post on homepage
+        function likePostHome(button, postId) {
+            const icon = button.querySelector('i');
+            const isLiked = icon.classList.contains('fas');
+            const endpoint = isLiked ? `/api/unlike/${postId}` : `/api/like/${postId}`;
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update UI
+                    if (isLiked) {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        button.style.color = '';
+                        button.classList.remove('liked');
+                    } else {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        button.style.color = '#ed4956';
+                        button.classList.add('liked');
+                    }
+                    // Update like count
+                    const likesCount = document.querySelector(`.likes-count-${postId}`);
+                    likesCount.textContent = `${data.likes_count} likes`;
+                } else {
+                    alert(data.message || 'Failed to update like');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        }
+
+        // Connect with user from sidebar
+        function connectUserSidebar(userId, button) {
+            fetch(`/api/connect/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.textContent = 'Connected';
+                    button.className = 'instagram-btn-following-small';
+                    button.setAttribute('onclick', `disconnectUserSidebar(${userId}, this)`);
+                } else {
+                    alert(data.message || 'Failed to connect with user');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        }
+
+        // Disconnect from user from sidebar
+        function disconnectUserSidebar(userId, button) {
+            fetch(`/api/disconnect/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.textContent = 'Connect';
+                    button.className = 'instagram-btn-follow-small';
+                    button.setAttribute('onclick', `connectUserSidebar(${userId}, this)`);
+                } else {
+                    alert(data.message || 'Failed to disconnect from user');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        }
+
+        // Toggle comment box for homepage posts
+        function toggleCommentBoxHome(postId) {
+            const commentBox = document.getElementById('commentBox-' + postId);
+            if (commentBox.style.display === 'none') {
+                commentBox.style.display = 'block';
+                document.getElementById('commentText-' + postId).focus();
+            } else {
+                commentBox.style.display = 'none';
+            }
+        }
+
+        // Delete post
+        function deletePost(postId) {
+            if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+                return;
+            }
+
+            fetch(`/api/delete-post/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the post from the DOM with animation
+                    const postCard = document.getElementById(`post-${postId}`);
+                    if (postCard) {
+                        postCard.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                        postCard.style.opacity = '0';
+                        postCard.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            postCard.remove();
+                        }, 300);
+                    }
+                    // Show success message
+                    alert('Post deleted successfully!');
+                } else {
+                    alert(data.message || 'Failed to delete post');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the post');
+            });
+        }
+
+        // Post comment on homepage
+        function postCommentHome(postId) {
+            const textarea = document.getElementById('commentText-' + postId);
+            const commentText = textarea.value.trim();
+            
+            if (!commentText) {
+                alert('Please write a comment first!');
+                return;
+            }
+            
+            fetch(`/api/comment/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ comment_text: commentText })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    textarea.value = '';
+                    document.getElementById('commentBox-' + postId).style.display = 'none';
+                    
+                    // Show success message
+                    alert('Comment posted successfully! Refresh page to see all comments.');
+                    
+                    // Optionally refresh the page to show the new comment
+                    window.location.reload();
+                } else {
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while posting comment');
+            });
+        }
+    </script>
+
+    <script>
+        // LinkedIn-style Composer Modal
+        function expandComposer(action) {
+            document.getElementById('composer-modal').style.display = 'flex';
+            document.getElementById('post-content').focus();
+            if (action === 'photo') {
+                document.getElementById('post-image-file').click();
+            } else if (action === 'code') {
+                document.getElementById('code-editor-section').style.display = 'block';
+            }
+        }
+
+        function closeComposer() {
+            document.getElementById('composer-modal').style.display = 'none';
+            document.getElementById('post-content').value = '';
+            document.getElementById('post-tags').value = '';
+            document.getElementById('code-editor-section').style.display = 'none';
+            document.getElementById('image-preview').style.display = 'none';
+        }
+
+        function toggleCodeEditor() {
+            const section = document.getElementById('code-editor-section');
+            section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Close modal on outside click
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('composer-modal');
+            if (e.target === modal) {
+                closeComposer();
+            }
+        });
+
+        // Create Post Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const postContent = document.getElementById('post-content');
+            const postTags = document.getElementById('post-tags');
+            const btnCreatePost = document.getElementById('btn-create-post');
+            const btnPhoto = document.getElementById('btn-photo');
+            const imageUrlInput = document.getElementById('post-image-url');
+            const imagePreview = document.getElementById('image-preview');
+            const removeImageBtn = document.getElementById('remove-image');
+            const codeContent = document.getElementById('code-content');
+            const codeLanguage = document.getElementById('code-language');
+
+            if (btnCreatePost) {
+                // Create Post Button
+                btnCreatePost.addEventListener('click', async function() {
+                    const content = postContent.value.trim();
+                    const tags = postTags.value.trim();
+                    const imageUrl = imageUrlInput.value.trim();
+                    const code = codeContent.value.trim();
+                    const language = codeLanguage.value;
+
+                    if (!content && !code) {
+                        alert('Please write something or add code to post!');
+                        return;
+                    }
+
+                    // Disable button to prevent double submission
+                    btnCreatePost.disabled = true;
+                    btnCreatePost.textContent = 'Posting...';
+
+                    try {
+                        const response = await fetch('/api/create-post', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                content: content,
+                                tags: tags,
+                                image_url: imageUrl,
+                                code: code,
+                                code_language: language
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            closeComposer();
+                            showToast('Post created successfully!', 'success');
+                            setTimeout(() => window.location.reload(), 1000);
+                        } else {
+                            alert(data.message || 'Failed to create post');
+                            btnCreatePost.disabled = false;
+                            btnCreatePost.textContent = 'Post';
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('An error occurred while creating post');
+                        btnCreatePost.disabled = false;
+                        btnCreatePost.textContent = 'Post';
+                    }
+                });
+
+                // Photo Button - File Upload
+                if (btnPhoto) {
+                    const fileInput = document.getElementById('post-image-file');
+                    
+                    btnPhoto.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        fileInput.click();
+                    });
+                    
+                    fileInput.addEventListener('change', function(e) {
+                        const file = e.target.files[0];
+                        if (file && file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const imageDataUrl = e.target.result;
+                                imageUrlInput.value = imageDataUrl;
+                                imagePreview.style.display = 'block';
+                                imagePreview.querySelector('img').src = imageDataUrl;
+                            };
+                            reader.readAsDataURL(file);
+                        } else if (file) {
+                            alert('Please select an image file');
+                            fileInput.value = '';
+                        }
+                    });
+                }
+
+                // Code Button
+                const btnCode = document.getElementById('btn-code');
+                const codeEditorSection = document.getElementById('code-editor-section');
+                const removeCodeBtn = document.getElementById('remove-code');
+                
+                if (btnCode) {
+                    btnCode.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        codeEditorSection.style.display = 'block';
+                        btnCode.style.display = 'none';
+                    });
+                }
+                
+                if (removeCodeBtn) {
+                    removeCodeBtn.addEventListener('click', function() {
+                        codeEditorSection.style.display = 'none';
+                        btnCode.style.display = 'inline-flex';
+                        codeContent.value = '';
+                        codeLanguage.value = 'javascript';
+                    });
+                }
+
+                // Remove Image Button
+                if (removeImageBtn) {
+                    const fileInput = document.getElementById('post-image-file');
+                    removeImageBtn.addEventListener('click', function() {
+                        imageUrlInput.value = '';
+                        imagePreview.style.display = 'none';
+                        imagePreview.querySelector('img').src = '';
+                        if (fileInput) fileInput.value = '';
+                    });
+                }
+
+                // Allow Enter + Ctrl/Cmd to submit
+                postContent.addEventListener('keydown', function(e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        btnCreatePost.click();
+                    }
+                });
+            }
+
+        });
+        
+        // Copy Code Function
+        function copyCode(button) {
+            const codeBlock = button.closest('.post-code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            
+            navigator.clipboard.writeText(code).then(function() {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                button.style.borderColor = '#10b981';
+                button.style.color = '#10b981';
+                
+                setTimeout(function() {
+                    button.innerHTML = originalHTML;
+                    button.style.borderColor = '';
+                    button.style.color = '';
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Failed to copy code:', err);
+                alert('Failed to copy code');
+            });
+        }
+    </script>
+    
+    <script>
+        // Search functionality
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+        let searchTimeout;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.trim();
+                
+                clearTimeout(searchTimeout);
+                
+                if (query.length < 2) {
+                    searchResults.style.display = 'none';
+                    return;
+                }
+                
+                searchTimeout = setTimeout(() => {
+                    performSearch(query);
+                }, 300);
+            });
+
+            // Close search results when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                    searchResults.style.display = 'none';
+                }
+            });
+        }
+
+            async function performSearch(query) {
+                try {
+                    const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        displaySearchResults(data);
+                    } else {
+                        searchResults.innerHTML = '<div class="search-empty">No results found</div>';
+                        searchResults.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Search error:', error);
+                    searchResults.innerHTML = '<div class="search-empty">Error searching</div>';
+                    searchResults.style.display = 'block';
+                }
+            }
+
+            function displaySearchResults(data) {
+                let html = '';
+                
+                // Display users
+                if (data.users && data.users.length > 0) {
+                    html += '<div class="search-section"><div class="search-section-title">People</div>';
+                    data.users.forEach(user => {
+                        const profileImage = user.profile_image || `https://ui-avatars.com/api/?name=${user.username}&background=random&size=40`;
+                        html += `
+                            <a href="/profile/${user.username}" class="search-result-item">
+                                <img src="${profileImage}" alt="${user.username}">
+                                <div class="search-result-info">
+                                    <div class="search-result-name">${user.username}</div>
+                                    <div class="search-result-meta">${user.connections_count} connections</div>
+                                </div>
+                            </a>
+                        `;
+                    });
+                    html += '</div>';
+                }
+                
+                // Display posts
+                if (data.posts && data.posts.length > 0) {
+                    html += '<div class="search-section"><div class="search-section-title">Posts</div>';
+                    data.posts.forEach(post => {
+                        const profileImage = post.profile_image || `https://ui-avatars.com/api/?name=${post.username}&background=random&size=40`;
+                        const content = post.content.length > 60 ? post.content.substring(0, 60) + '...' : post.content;
+                        html += `
+                            <div class="search-result-item" onclick="scrollToPost(${post.id})">
+                                <img src="${profileImage}" alt="${post.username}">
+                                <div class="search-result-info">
+                                    <div class="search-result-name">@${post.username}</div>
+                                    <div class="search-result-meta">${content}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                }
+                
+                if (!html) {
+                    html = '<div class="search-empty">No results found</div>';
+                }
+                
+                searchResults.innerHTML = html;
+                searchResults.style.display = 'block';
+            }
+
+            // Scroll to post when clicked from search
+            window.scrollToPost = function(postId) {
+                searchResults.style.display = 'none';
+                searchInput.value = '';
+                
+                // Find the post element on the page
+                const posts = document.querySelectorAll('.post-card');
+                let foundPost = null;
+                
+                posts.forEach(post => {
+                    const postElement = post;
+                    // Check if this post contains the post ID in any data attribute or form
+                    const likeBtn = postElement.querySelector('[onclick*="' + postId + '"]');
+                    if (likeBtn) {
+                        foundPost = postElement;
+                    }
+                });
+                
+                if (foundPost) {
+                    // Scroll to the post
+                    foundPost.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // Highlight the post temporarily
+                    foundPost.style.border = '2px solid #0095f6';
+                    foundPost.style.boxShadow = '0 0 20px rgba(0, 149, 246, 0.3)';
+                    
+                    setTimeout(() => {
+                        foundPost.style.border = '';
+                        foundPost.style.boxShadow = '';
+                    }, 2000);
+                } else {
+                    // Post not visible on current page, reload to show all posts
+                    alert('Post found! Reloading to show it...');
+                    window.location.reload();
+                }
+            };
+        });
+    </script>
+
+
+
+    <script>
+        // Format all post timestamps on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const postTimes = document.querySelectorAll('.post-time');
+            postTimes.forEach(timeElement => {
+                const timestamp = timeElement.getAttribute('data-timestamp');
+                if (timestamp) {
+                    timeElement.textContent = formatDateTime(timestamp);
+                }
+            });
+        });
+
+        function formatDateTime(timestamp) {
+            const parts = timestamp.split(' ');
+            if (parts.length !== 2) return timestamp;
+            
+            const [datePart, timePart] = parts;
+            const [year, month, day] = datePart.split('-');
+            const [hour, minute, second] = timePart.split(':');
+            
+            const date = new Date(year, month - 1, day, hour, minute, second || 0);
+            const now = new Date();
+            
+            if (isNaN(date.getTime())) {
+                return timestamp;
+            }
+            
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m`;
+            if (diffHours < 24) return `${diffHours}h`;
+            if (diffDays < 7) return `${diffDays}d`;
+            
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='loader.js') }}"></script>
+    <script src="{{ url_for('static', filename='toast.js') }}"></script>
+    <script src="{{ url_for('static', filename='image-fallback.js') }}"></script>
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='modals.js') }}"></script>
+    <script src="{{ url_for('static', filename='search.js') }}"></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+    <script src="{{ url_for('static', filename='stories.js') }}"></script>
+    
+    <!-- Story Viewer Modal -->
+    <div class="story-viewer" id="storyViewer">
+        <div class="story-content">
+            <div class="story-header">
+                <div class="story-progress" id="storyProgress"></div>
+                <div class="story-user-info">
+                    <img id="storyUserAvatar" src="" alt="User">
+                    <div class="story-user-details">
+                        <div class="username" id="storyUsername"></div>
+                        <div class="time" id="storyTime"></div>
+                    </div>
+                    <button class="story-close" onclick="closeStoryViewer()">&times;</button>
+                </div>
+            </div>
+            <div class="story-media" id="storyMedia"></div>
+            <div class="story-caption" id="storyCaption"></div>
+            <div class="story-actions" id="storyActions" style="display: none;">
+                <button class="story-action-btn" onclick="showStoryViewers()" title="View viewers">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button class="story-action-btn" onclick="deleteCurrentStory()" title="Delete story">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <button class="story-nav prev" onclick="prevStory()">&lt;</button>
+            <button class="story-nav next" onclick="nextStory()">&gt;</button>
+        </div>
+    </div>
+    
+    <!-- Create Story Modal -->
+    <div class="create-story-modal" id="createStoryModal">
+        <div class="create-story-content">
+            <h2>Create Story</h2>
+            <div class="story-upload-area" id="storyUploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Click to upload media</p>
+                <input type="file" id="storyFileInput" accept="image/*,video/*" style="display: none;">
+            </div>
+            <textarea id="storyCaptionInput" class="story-caption-input" placeholder="Write your story or add a caption..."></textarea>
+            <div class="story-buttons">
+                <button class="btn-cancel" onclick="closeCreateStoryModal()">Cancel</button>
+                <button class="btn-post" id="postStoryBtn" disabled>Post Story</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Viewers Modal -->
+    <div class="viewers-modal" id="viewersModal">
+        <div class="viewers-content">
+            <div class="viewers-header">
+                <h3>Viewers</h3>
+                <button class="story-close" onclick="closeViewersModal()">&times;</button>
+            </div>
+            <div class="viewers-list" id="viewersList"></div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project.title }} - CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f3f2ef; }
+        .project-container { max-width: 1000px; margin: 70px auto 20px; padding: 20px; }
+        .project-header { background: white; border-radius: 8px; padding: 24px; margin-bottom: 16px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+        .project-title { font-size: 28px; font-weight: 600; color: #000; margin-bottom: 12px; }
+        .project-meta { display: flex; gap: 20px; color: #666; font-size: 14px; margin-bottom: 16px; }
+        .project-desc { color: #000; line-height: 1.6; margin-bottom: 16px; }
+        .skills-section { margin-bottom: 16px; }
+        .skills-section h3 { font-size: 16px; margin-bottom: 10px; color: #000; font-weight: 600; }
+        .skill-tag { background: #e8f3ff; color: #0a66c2; padding: 6px 14px; border-radius: 16px; font-size: 13px; display: inline-block; margin: 4px; font-weight: 500; }
+        .members-section { background: white; border-radius: 8px; padding: 24px; margin-bottom: 16px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+        .members-section h2 { font-size: 20px; margin-bottom: 16px; color: #000; font-weight: 600; }
+        .member-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 8px; transition: background 0.2s; }
+        .member-card:hover { background: #f3f6f8; }
+        .member-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+        .member-info { flex: 1; }
+        .member-name { font-weight: 600; color: #000; font-size: 14px; }
+        .member-role { font-size: 12px; color: #666; margin-top: 2px; }
+        .suggestions-section { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+        .suggestions-section h2 { font-size: 20px; margin-bottom: 16px; color: #000; font-weight: 600; }
+        .suggestion-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 8px; }
+        .match-score { background: linear-gradient(135deg, #0a66c2, #0095f6); color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .btn-invite { background: #0a66c2; color: white; padding: 10px 24px; border: none; border-radius: 24px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.2s; }
+        .btn-invite:hover { background: #004182; }
+        .suggestion-card .btn-invite { padding: 6px 16px; font-size: 13px; border-radius: 16px; }
+        .btn-leave { background: #d11124; color: white; padding: 10px 24px; border: none; border-radius: 24px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+        .btn-leave:hover { background: #a00d1a; }
+        .action-buttons { display: flex; gap: 10px; margin-top: 16px; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="project-container">
+        <div class="project-header">
+            <div class="project-title">{{ project.title }}</div>
+            <div class="project-meta">
+                <span>👤 Created by {{ project.full_name }}</span>
+                <span>👥 {{ project.members_count }}/{{ project.max_members }} members</span>
+                <span>📅 {{ project.created_at[:10] }}</span>
+            </div>
+            <div class="project-desc">{{ project.description }}</div>
+            
+            {% if project.required_skills %}
+            <div class="skills-section">
+                <h3>Required Skills</h3>
+                {% for skill in project.required_skills.split(',') %}
+                <span class="skill-tag">{{ skill.strip() }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if project.is_member %}
+            <div class="action-buttons">
+                <button class="btn-invite" onclick="openTeamChat({{ project.id }})">💬 Team Chat</button>
+                <button class="btn-leave" onclick="leaveProject()">Leave Project</button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="members-section">
+            <h2>Team Members ({{ project.members_count }})</h2>
+            {% for member in members %}
+            <div class="member-card">
+                <img src="{{ member.profile_image or 'https://ui-avatars.com/api/?name=' + member.username }}" class="member-avatar">
+                <div class="member-info">
+                    <div class="member-name">{{ member.full_name }}</div>
+                    <div class="member-role">{{ member.role|title }} • Joined {{ member.joined_at[:10] }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if suggestions and project.created_by == session.user_id %}
+        <div class="suggestions-section">
+            <h2>🤖 AI-Suggested Team Members</h2>
+            {% for suggestion in suggestions %}
+            <div class="suggestion-card">
+                <img src="{{ suggestion.profile_image or 'https://ui-avatars.com/api/?name=' + suggestion.username }}" class="member-avatar">
+                <div class="member-info">
+                    <div class="member-name">{{ suggestion.full_name }}</div>
+                    <div class="member-role">
+                        Matched skills: {{ suggestion.matched_skills|join(', ') }}
+                    </div>
+                </div>
+                <div class="match-score">{{ suggestion.match_score }}% Match</div>
+                <button class="btn-invite" onclick="inviteMember({{ suggestion.id }})">Invite</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        async function openTeamChat(projectId) {
+            // Ensure group exists with all current members
+            const response = await fetch(`/api/projects/${projectId}/ensure-group`, {method: 'POST'});
+            const result = await response.json();
+            
+            if (result.success) {
+                window.location.href = `/messages?group=${projectId}`;
+            } else {
+                alert(result.message || 'Failed to open team chat');
+            }
+        }
+
+        async function leaveProject() {
+            if (!confirm('Are you sure you want to leave this project?')) return;
+            
+            const response = await fetch('/api/projects/{{ project.id }}/leave', {method: 'POST'});
+            if (response.ok) {
+                alert('Left project successfully');
+                window.location.href = '/projects';
+            }
+        }
+
+        async function inviteMember(userId) {
+            const response = await fetch('/api/projects/{{ project.id }}/invite', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({user_id: userId})
+            });
+            
+            if (response.ok) {
+                alert('Invitation sent!');
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

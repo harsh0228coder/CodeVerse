@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign up • CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-content">
+        <div class="auth-forms">
+          <div class="form-container">
+            <div class="brand-header">
+              <div class="brand-icon">V</div>
+              <h1>CodeVerse</h1>
+            </div>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            
+            <form class="auth-form" method="POST" action="{{ url_for('signup') }}">
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  name="full_name" 
+                  placeholder="Full Name" 
+                  required 
+                />
+              </div>
+              <div class="input-group">
+                <input 
+                  type="email" 
+                  name="email" 
+                  placeholder="Email" 
+                  required 
+                />
+              </div>
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  name="username" 
+                  placeholder="Username" 
+                  required 
+                />
+              </div>
+              <div class="input-group">
+                <input 
+                  type="password" 
+                  name="password" 
+                  placeholder="Password" 
+                  required 
+                />
+              </div>
+
+              <p class="terms-text">
+                By signing up, you agree to our <a href="#">Terms</a>,
+                <a href="#">Privacy Policy</a> and
+                <a href="#">Cookies Policy</a>.
+              </p>
+
+              <button type="submit" class="btn-primary">Sign up</button>
+            </form>
+          </div>
+
+          <div class="form-container login-prompt">
+            <p>Have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .flash-message {
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .flash-message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      
+      .flash-message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+      
+      .flash-message.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+    </style>
+  </body>
+</html>

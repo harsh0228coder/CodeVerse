@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CodeVerse</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .notifications-page {
+            max-width: 1128px;
+            margin: 76px auto 0;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .notifications-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .notifications-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notifications-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            margin: 0;
+        }
+
+        .notifications-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            color: rgba(0, 0, 0, 0.6);
+            padding: 8px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 0, 0, 0.04);
+            border-color: rgba(0, 0, 0, 0.25);
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        .action-btn i {
+            margin-right: 6px;
+        }
+
+        .notifications-list {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .notification-item:hover {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .notification-item.unread {
+            background: rgba(10, 102, 194, 0.04);
+        }
+
+        .notification-item.unread::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #0a66c2;
+        }
+
+        .notification-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-text {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.9);
+            line-height: 1.5;
+            margin: 0 0 4px 0;
+        }
+
+        .notification-text strong {
+            font-weight: 600;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.6);
+        }
+
+        .notification-delete {
+            opacity: 0;
+            background: none;
+            border: none;
+            color: rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .notification-item:hover .notification-delete {
+            opacity: 1;
+        }
+
+        .notification-delete:hover {
+            background: rgba(0, 0, 0, 0.08);
+            color: #ed4956;
+        }
+
+        .notification-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            border: 2px solid white;
+        }
+
+        .notification-icon.like {
+            color: #ed4956;
+        }
+
+        .notification-icon.comment {
+            color: #0a66c2;
+        }
+
+        .notification-icon.connect {
+            color: #44b700;
+        }
+
+        .notification-icon.view {
+            color: #8e8e8e;
+        }
+
+        .empty-state {
+            padding: 80px 24px;
+            text-align: center;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: rgba(0, 0, 0, 0.15);
+            margin-bottom: 16px;
+        }
+
+        .empty-state h2 {
+            font-size: 20px;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.6);
+            margin: 0;
+        }
+
+        .loading-state {
+            padding: 40px 24px;
+            text-align: center;
+            color: rgba(0, 0, 0, 0.6);
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main class="notifications-page">
+        <div class="notifications-card">
+            <div class="notifications-header">
+                <h1>Notifications</h1>
+                <div class="notifications-actions">
+                    <button class="action-btn" id="markAllReadBtn">
+                        <i class="fas fa-check-double"></i> Mark all as read
+                    </button>
+                    <button class="action-btn" id="clearAllBtn">
+                        <i class="fas fa-trash"></i> Clear all
+                    </button>
+                </div>
+            </div>
+            <div class="notifications-list" id="notificationsList">
+                <div class="loading-state">
+                    <i class="fas fa-spinner fa-spin"></i> Loading notifications...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let notifications = [];
+
+        // Load notifications on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications();
+        });
+
+        // Load notifications
+        function loadNotifications() {
+            fetch('/api/notifications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        notifications = data.notifications;
+                        displayNotifications(notifications);
+                    } else {
+                        document.getElementById('notificationsList').innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-bell-slash"></i>
+                                <h2>Failed to load notifications</h2>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                    document.getElementById('notificationsList').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h2>Error loading notifications</h2>
+                        </div>
+                    `;
+                });
+        }
+
+        // Display notifications
+        function displayNotifications(notifications) {
+            const listElement = document.getElementById('notificationsList');
+
+            if (notifications.length === 0) {
+                listElement.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bell"></i>
+                        <h2>No notifications yet</h2>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            notifications.forEach(notif => {
+                const unreadClass = notif.is_read ? '' : 'unread';
+                const actorName = notif.actor.full_name || notif.actor.username;
+                const actorImage = notif.actor.profile_image || `https://ui-avatars.com/api/?name=${notif.actor.username}&background=random&size=48`;
+                
+                let text = '';
+                let icon = '';
+                let link = '';
+
+                switch(notif.type) {
+                    case 'like':
+                        text = `<strong>${actorName}</strong> liked your post`;
+                        icon = '<i class="fas fa-heart notification-icon like"></i>';
+                        link = notif.post_id ? `/post/${notif.post_id}` : '#';
+                        break;
+                    case 'snippet_like':
+                        text = `<strong>${actorName}</strong> liked your code snippet`;
+                        icon = '<i class="fas fa-heart notification-icon like"></i>';
+                        link = notif.post_id ? `/snippets#snippet-${notif.post_id}` : '/snippets';
+                        break;
+                    case 'comment':
+                        text = `<strong>${actorName}</strong> commented on your post`;
+                        icon = '<i class="fas fa-comment notification-icon comment"></i>';
+                        link = notif.post_id ? `/post/${notif.post_id}` : '#';
+                        break;
+                    case 'connect':
+                        text = `<strong>${actorName}</strong> connected with you`;
+                        icon = '<i class="fas fa-user-plus notification-icon connect"></i>';
+                        link = `/profile/${notif.actor.username}`;
+                        break;
+                    case 'profile_view':
+                        text = `<strong>${actorName}</strong> viewed your profile`;
+                        icon = '<i class="fas fa-eye notification-icon view"></i>';
+                        link = `/profile/${notif.actor.username}`;
+                        break;
+                    default:
+                        text = `<strong>${actorName}</strong> interacted with you`;
+                        icon = '<i class="fas fa-bell notification-icon"></i>';
+                        link = '#';
+                }
+
+                const timeAgo = formatTimeAgo(notif.created_at);
+
+                html += `
+                    <div class="notification-item ${unreadClass}" onclick="handleNotificationClick(${notif.id}, '${link}')">
+                        <div style="position: relative;">
+                            <img src="${actorImage}" alt="${actorName}" class="notification-avatar">
+                            ${icon}
+                        </div>
+                        <div class="notification-content">
+                            <p class="notification-text">${text}</p>
+                            <span class="notification-time">${timeAgo}</span>
+                        </div>
+                        <button class="notification-delete" onclick="deleteNotification(event, ${notif.id})" title="Delete">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            listElement.innerHTML = html;
+        }
+
+        // Handle notification click
+        function handleNotificationClick(notificationId, link) {
+            // Remove unread styling immediately
+            const notifElement = event.currentTarget;
+            notifElement.classList.remove('unread');
+            
+            // Mark this notification as read
+            fetch('/api/notifications/mark-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ notification_id: notificationId })
+            });
+
+            // Navigate to link
+            if (link && link !== '#') {
+                window.location.href = link;
+            }
+        }
+
+        // Delete notification
+        function deleteNotification(event, notificationId) {
+            event.stopPropagation();
+
+            if (!confirm('Delete this notification?')) {
+                return;
+            }
+
+            fetch(`/api/notifications/${notificationId}/delete`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                } else {
+                    alert('Failed to delete notification');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        }
+
+        // Mark all as read
+        document.getElementById('markAllReadBtn').addEventListener('click', function() {
+            fetch('/api/notifications/mark-read', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+
+        // Clear all notifications
+        document.getElementById('clearAllBtn').addEventListener('click', function() {
+            if (!confirm('Delete all notifications? This cannot be undone.')) {
+                return;
+            }
+
+            fetch('/api/notifications/delete-all', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                } else {
+                    alert('Failed to clear notifications');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred');
+            });
+        });
+
+        // Format time ago
+        function formatTimeAgo(timestamp) {
+            const date = new Date(timestamp.replace(' ', 'T') + 'Z');
+            const now = new Date();
+            
+            if (isNaN(date.getTime())) return timestamp;
+            
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

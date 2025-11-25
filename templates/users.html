@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Network - CodeVerse</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='loader.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='toast.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='network.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    <div id="page-loader">
+        <div class="loader-logo">CodeVerse</div>
+        <div class="loader-spinner"></div>
+    </div>
+    {% include 'navbar.html' %}
+
+    <div class="network-layout">
+        <aside class="network-sidebar">
+            <div class="network-sidebar-card">
+                <a href="#" class="sidebar-nav-item active">
+                    <i class="fas fa-user-friends"></i>
+                    <span>Connections</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="network-main">
+            <div class="network-header">
+                <h1>Grow your network</h1>
+                <p>Connect with developers to expand your professional network</p>
+            </div>
+
+            <div class="network-list">
+                {% for user_item in users %}
+                <div class="network-user-card" data-user-id="{{ user_item['id'] }}">
+                    <div class="card-left">
+                        <a href="{{ url_for('profile', username=user_item['username']) }}">
+                            <img src="{{ user_item['profile_image'] if user_item['profile_image'] else 'https://ui-avatars.com/api/?name=' + user_item['username'] + '&background=random&size=72' }}" alt="{{ user_item['username'] }}" class="card-avatar">
+                        </a>
+                    </div>
+                    <div class="card-center">
+                        <h3 class="card-name">
+                            <a href="{{ url_for('profile', username=user_item['username']) }}">{{ user_item['username'] }}</a>
+                        </h3>
+                        <p class="card-headline">{{ user_item['email'] }}</p>
+                        <p class="card-mutual">{{ user_item['connections_count'] }} connections{% if user_item['connected_to_you'] %} • <span class="follows-badge">Follows you</span>{% endif %}</p>
+                    </div>
+                    <div class="card-right">
+                        <button class="btn-connect" onclick="connectUser({{ user_item['id'] }})">
+                            <i class="fas fa-user-plus"></i> {% if user_item['connected_to_you'] %}Connect Back{% else %}Connect{% endif %}
+                        </button>
+                        <button class="btn-dismiss" onclick="dismissUser({{ user_item['id'] }})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                {% if not users %}
+                <div class="network-empty" style="grid-column: 1 / -1;">
+                    <i class="fas fa-user-friends"></i>
+                    <h2>No users found</h2>
+                    <p>Be the first to create an account!</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function connectUser(userId) {
+            const card = document.querySelector(`[data-user-id="${userId}"]`);
+            fetch(`/api/connect/${userId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    card.style.transition = 'opacity 0.3s, transform 0.3s';
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.9)';
+                    setTimeout(() => card.remove(), 300);
+                }
+            });
+        }
+
+        function dismissUser(userId) {
+            const card = document.querySelector(`[data-user-id="${userId}"]`);
+            card.style.transition = 'opacity 0.3s, transform 0.3s';
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(100px)';
+            setTimeout(() => card.remove(), 300);
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='loader.js') }}"></script>
+    <script src="{{ url_for('static', filename='toast.js') }}"></script>
+    <script src="{{ url_for('static', filename='image-fallback.js') }}"></script>
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='search.js') }}"></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

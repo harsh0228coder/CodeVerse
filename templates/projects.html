@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects - CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f3f2ef; }
+        .projects-container { max-width: 1200px; margin: 70px auto 20px; padding: 20px; }
+        .projects-header { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; }
+        .projects-header h1 { font-size: 24px; color: #000; margin: 0; }
+        .btn-create { background: #0a66c2; color: white; padding: 10px 24px; border: none; border-radius: 24px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+        .btn-create:hover { background: #004182; }
+        .projects-tabs { background: white; border-radius: 8px; padding: 0 20px; margin-bottom: 20px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); display: flex; gap: 30px; }
+        .tab { padding: 16px 0; cursor: pointer; color: #666; border-bottom: 2px solid transparent; font-weight: 600; transition: color 0.2s; }
+        .tab:hover { color: #000; }
+        .tab.active { color: #0a66c2; border-bottom-color: #0a66c2; }
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px; }
+        .project-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); transition: box-shadow 0.2s; }
+        .project-card:hover { box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.15); }
+        .project-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; }
+        .project-title { font-size: 16px; font-weight: 600; color: #000; margin-bottom: 4px; }
+        .match-badge { background: linear-gradient(135deg, #0a66c2, #0095f6); color: white; padding: 4px 12px; border-radius: 16px; font-size: 11px; font-weight: 600; }
+        .project-desc { color: #666; font-size: 14px; margin-bottom: 12px; line-height: 1.4; }
+        .project-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .skill-tag { background: #e8f3ff; color: #0a66c2; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .project-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #e0e0e0; }
+        .project-meta { font-size: 12px; color: #666; }
+        .btn-join { background: #0a66c2; color: white; padding: 8px 20px; border: none; border-radius: 24px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.2s; }
+        .btn-join:hover { background: #004182; }
+        .btn-view { background: white; color: #0a66c2; padding: 8px 20px; border: 1px solid #0a66c2; border-radius: 24px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+        .btn-view:hover { background: #e8f3ff; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; }
+        .modal-content { background: white; max-width: 500px; margin: 80px auto; padding: 0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .modal-header { font-size: 20px; font-weight: 600; padding: 20px; border-bottom: 1px solid #e0e0e0; }
+        .modal-body { padding: 20px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #000; font-size: 14px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #0a66c2; }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; padding: 20px; border-top: 1px solid #e0e0e0; }
+        .btn-cancel { background: white; color: #666; padding: 10px 24px; border: 1px solid #ccc; border-radius: 24px; cursor: pointer; font-weight: 600; }
+        .empty-state { background: white; border-radius: 8px; padding: 60px 20px; text-align: center; color: #666; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+        .empty-state h3 { color: #000; margin-bottom: 8px; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="projects-container">
+        <div class="projects-header">
+            <h1>🚀 Project Matchmaking</h1>
+            <a href="/projects/create" class="btn-create" style="text-decoration: none;">+ Create Project</a>
+        </div>
+
+        <div class="projects-tabs">
+            <div class="tab active" onclick="switchTab('matched')">AI Matched Projects</div>
+            <div class="tab" onclick="switchTab('my')">My Projects</div>
+        </div>
+
+        <div id="matched-projects" class="projects-grid">
+            {% if matched_projects %}
+                {% for project in matched_projects %}
+                <div class="project-card">
+                    <div class="project-header">
+                        <div>
+                            <div class="project-title">{{ project.title }}</div>
+                            <div style="font-size: 12px; color: #8e8e8e;">by {{ project.creator_name }}</div>
+                        </div>
+                        <div class="match-badge">{{ project.match_score }}% Match</div>
+                    </div>
+                    <div class="project-desc">{{ project.description[:150] }}{% if project.description|length > 150 %}...{% endif %}</div>
+                    {% if project.required_skills %}
+                    <div class="project-skills">
+                        {% for skill in project.required_skills.split(',')[:5] %}
+                        <span class="skill-tag">{{ skill.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="project-footer">
+                        <div class="project-meta">👥 {{ project.members_count }}/{{ project.max_members }} members</div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-view" onclick="window.location.href='/project/{{ project.id }}'">View Details</button>
+                            <button class="btn-join" onclick="joinProject({{ project.id }})">Join Project</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>No matched projects found</h3>
+                    <p>Add skills to your profile to get AI-powered project recommendations!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div id="my-projects" class="projects-grid" style="display: none;">
+            {% if my_projects %}
+                {% for project in my_projects %}
+                <div class="project-card">
+                    <div class="project-header">
+                        <div>
+                            <div class="project-title">{{ project.title }}</div>
+                            <div style="font-size: 12px; color: #8e8e8e;">by {{ project.full_name }}</div>
+                        </div>
+                    </div>
+                    <div class="project-desc">{{ project.description[:150] }}{% if project.description|length > 150 %}...{% endif %}</div>
+                    <div class="project-footer">
+                        <div class="project-meta">👥 {{ project.members_count }}/{{ project.max_members }} members</div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-view" onclick="window.location.href='/project/{{ project.id }}'">View Details</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>You haven't joined any projects yet</h3>
+                    <p>Browse AI-matched projects and join one to start collaborating!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'matched') {
+                document.getElementById('matched-projects').style.display = 'grid';
+                document.getElementById('my-projects').style.display = 'none';
+            } else {
+                document.getElementById('matched-projects').style.display = 'none';
+                document.getElementById('my-projects').style.display = 'grid';
+            }
+        }
+
+        async function joinProject(projectId) {
+            const response = await fetch(`/api/projects/${projectId}/join`, {method: 'POST'});
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Successfully joined project!');
+                location.reload();
+            } else {
+                alert(result.message);
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

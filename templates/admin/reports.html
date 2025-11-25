@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Reports - CodeVerse Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { margin-bottom: 20px; color: #333; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: #f5f7fa; font-weight: 600; color: #333; }
+        tr:hover { background: #f9f9f9; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .badge.pending { background: #fff3cd; color: #856404; }
+        .badge.post { background: #d1ecf1; color: #0c5460; }
+        .badge.user { background: #f8d7da; color: #721c24; }
+        .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; margin-right: 5px; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    {% include 'admin/navbar.html' %}
+
+    <div class="container">
+        <div class="card">
+            <h2>Pending Reports</h2>
+            {% if reports %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Reporter</th>
+                        <th>Type</th>
+                        <th>Content ID</th>
+                        <th>Reason</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td>{{ report.id }}</td>
+                        <td>@{{ report.reporter_username }}</td>
+                        <td><span class="badge {{ report.content_type }}">{{ report.content_type }}</span></td>
+                        <td>{{ report.content_id }}</td>
+                        <td>{{ report.reason }}</td>
+                        <td>{{ report.created_at }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('resolve_report', report_id=report.id) }}" style="display: inline;">
+                                <button type="submit" name="action" value="resolved" class="btn btn-success">Resolve</button>
+                                <button type="submit" name="action" value="dismissed" class="btn btn-danger">Dismiss</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; color: #666; padding: 20px;">No pending reports</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

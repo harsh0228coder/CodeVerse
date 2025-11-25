@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - CodeVerse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='navbar.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main class="main" style="margin-top: 52px;">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div style="margin: 20px 0;">
+                  {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+            
+            <div class="edit-profile-container">
+                <div class="edit-profile-header">
+                    <h1><i class="fas fa-user-edit"></i> Edit Profile</h1>
+                    <p>Update your profile information</p>
+                </div>
+
+                <div class="edit-profile-form">
+                    <form method="POST" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+                        <div class="form-section">
+                            <h3><i class="fas fa-camera"></i> Profile Picture</h3>
+                            
+                            <div class="profile-image-section">
+                                <div class="current-profile-image">
+                                    <img id="profilePreview" src="{{ user['profile_image'] if user['profile_image'] else 'https://ui-avatars.com/api/?name=' + user['username'] + '&background=random&size=150' }}" alt="Profile">
+                                </div>
+                                <div class="profile-image-options">
+                                    <div class="form-group">
+                                        <label for="profile_image_file">
+                                            <i class="fas fa-upload"></i> Upload Profile Picture
+                                        </label>
+                                        <input 
+                                            type="file" 
+                                            id="profile_image_file" 
+                                            name="profile_image_file" 
+                                            accept="image/*"
+                                            onchange="previewUploadedImage(this)"
+                                            class="file-input"
+                                        >
+                                        <small>Choose an image from your computer (JPG, PNG, GIF, max 5MB)</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="profile_image">
+                                            <i class="fas fa-link"></i> Or Enter Image URL
+                                        </label>
+                                        <input 
+                                            type="url" 
+                                            id="profile_image" 
+                                            name="profile_image" 
+                                            value="{{ user['profile_image'] if user['profile_image'] else '' }}"
+                                            placeholder="https://example.com/image.jpg"
+                                            onchange="updateImagePreview(this.value)"
+                                        >
+                                        <small>Enter an image URL (e.g., from Imgur, Unsplash, or any public URL)</small>
+                                    </div>
+                                    <div class="quick-avatars">
+                                        <p><strong>Or choose a quick avatar:</strong></p>
+                                        <div class="avatar-options">
+                                            <img src="https://ui-avatars.com/api/?name={{ user['username'] }}&background=0095f6&color=fff&size=80" onclick="selectAvatar(this.src)" alt="Avatar 1">
+                                            <img src="https://ui-avatars.com/api/?name={{ user['username'] }}&background=ed4956&color=fff&size=80" onclick="selectAvatar(this.src)" alt="Avatar 2">
+                                            <img src="https://ui-avatars.com/api/?name={{ user['username'] }}&background=42a942&color=fff&size=80" onclick="selectAvatar(this.src)" alt="Avatar 3">
+                                            <img src="https://ui-avatars.com/api/?name={{ user['username'] }}&background=ffa500&color=fff&size=80" onclick="selectAvatar(this.src)" alt="Avatar 4">
+                                            <img src="https://ui-avatars.com/api/?name={{ user['username'] }}&background=9b59b6&color=fff&size=80" onclick="selectAvatar(this.src)" alt="Avatar 5">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+                            
+                            <div class="form-group">
+                                <label for="full_name">
+                                    <i class="fas fa-id-card"></i> Full Name
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="full_name" 
+                                    name="full_name" 
+                                    value="{{ user['full_name'] if user['full_name'] else '' }}" 
+                                    required
+                                    placeholder="Enter your full name"
+                                >
+                                <small>Your full name (at least 2 characters)</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="username">
+                                    <i class="fas fa-user"></i> Username
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="username" 
+                                    name="username" 
+                                    value="{{ user['username'] }}" 
+                                    required
+                                    placeholder="Enter your username"
+                                >
+                                <small>3-20 characters, letters, numbers, and underscores only</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">
+                                    <i class="fas fa-envelope"></i> Email Address
+                                </label>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email" 
+                                    value="{{ user['email'] }}" 
+                                    required
+                                    placeholder="Enter your email"
+                                >
+                                <small>Used for login and notifications</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="bio">
+                                    <i class="fas fa-align-left"></i> Bio
+                                </label>
+                                <textarea 
+                                    id="bio" 
+                                    name="bio" 
+                                    rows="4" 
+                                    placeholder="Tell us about yourself..."
+                                    maxlength="500"
+                                >{{ user['bio'] if user['bio'] else '' }}</textarea>
+                                <small>Short bio about yourself (max 500 characters)</small>
+                                <div class="char-counter">
+                                    <span id="charCount">{{ user['bio']|length if user['bio'] else 0 }}</span>/500 characters
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <a href="{{ url_for('profile') }}" class="btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="profile-info-box">
+                    <h4><i class="fas fa-info-circle"></i> Profile Information</h4>
+                    <ul>
+                        <li><strong>User ID:</strong> {{ user['id'] }}</li>
+                        <li><strong>Member Since:</strong> {{ user['created_at'].split(' ')[0] }}</li>
+                        <li><strong>Current Username:</strong> @{{ user['username'] }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .edit-profile-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .edit-profile-header {
+            background: linear-gradient(135deg, #0a66c2 0%, #004182 100%);
+            color: white;
+            padding: 40px 32px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 8px rgba(10, 102, 194, 0.2);
+        }
+
+        .edit-profile-header h1 {
+            font-size: 32px;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .edit-profile-header h1 i {
+            margin-right: 12px;
+        }
+
+        .edit-profile-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .edit-profile-form {
+            background: white;
+            border-radius: 0 0 8px 8px;
+            padding: 32px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .form-section h3 {
+            color: rgba(0, 0, 0, 0.9);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #0a66c2;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .form-section h3 i {
+            color: #0a66c2;
+            margin-right: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(0, 0, 0, 0.9);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .form-group label i {
+            color: #0a66c2;
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+            font-size: 15px;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0a66c2;
+            border-width: 2px;
+            padding: 13px 15px;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1);
+        }
+
+        .form-group input:disabled,
+        .form-group textarea:disabled {
+            background: #fafafa;
+            cursor: not-allowed;
+        }
+
+        .form-group small {
+            display: block;
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .form-actions .btn-primary,
+        .form-actions .btn-secondary {
+            flex: 1;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-actions .btn-primary {
+            background: #0a66c2;
+            color: white;
+            box-shadow: 0 2px 8px rgba(10, 102, 194, 0.2);
+        }
+
+        .form-actions .btn-primary:hover {
+            background: #004182;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);
+        }
+
+        .form-actions .btn-secondary {
+            background: transparent;
+            color: rgba(0, 0, 0, 0.9);
+            border: 2px solid rgba(0, 0, 0, 0.15);
+        }
+
+        .form-actions .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.04);
+            border-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-info-box {
+            background: linear-gradient(135deg, rgba(10, 102, 194, 0.05) 0%, rgba(10, 102, 194, 0.02) 100%);
+            border-left: 4px solid #0a66c2;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+        }
+
+        .profile-info-box h4 {
+            color: rgba(0, 0, 0, 0.9);
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .profile-info-box h4 i {
+            color: #0a66c2;
+            margin-right: 10px;
+        }
+
+        .profile-info-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .profile-info-box li {
+            padding: 10px 0;
+            color: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid rgba(10, 102, 194, 0.1);
+            font-size: 14px;
+        }
+
+        .profile-info-box li:last-child {
+            border-bottom: none;
+        }
+
+        .profile-info-box strong {
+            color: #0a66c2;
+            font-weight: 600;
+        }
+
+        .flash-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Profile Image Section */
+        .profile-image-section {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .current-profile-image {
+            flex-shrink: 0;
+        }
+
+        .current-profile-image img {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #0a66c2;
+            box-shadow: 0 4px 16px rgba(10, 102, 194, 0.25);
+            transition: all 0.3s;
+        }
+
+        .current-profile-image img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(10, 102, 194, 0.35);
+        }
+
+        .profile-image-options {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .quick-avatars {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .quick-avatars p {
+            color: #262626;
+            margin-bottom: 10px;
+        }
+
+        .avatar-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-options img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .avatar-options img:hover {
+            border-color: #0a66c2;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);
+        }
+
+        /* Character Counter */
+        .char-counter {
+            text-align: right;
+            color: #8e8e8e;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .char-counter {
+            font-weight: 600;
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .char-counter.danger {
+            color: #ef4444;
+        }
+
+        /* File Input Styling */
+        .file-input {
+            padding: 10px !important;
+            cursor: pointer;
+            background: #f8f9fa;
+        }
+
+        .file-input:hover {
+            background: #e9ecef;
+        }
+
+        .file-input::file-selector-button {
+            padding: 10px 20px;
+            background: #0a66c2;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 12px;
+            transition: all 0.2s;
+        }
+
+        .file-input::file-selector-button:hover {
+            background: #004182;
+            transform: translateY(-1px);
+        }
+    </style>
+
+    <script>
+        // Update profile image preview
+        function updateImagePreview(url) {
+            const preview = document.getElementById('profilePreview');
+            if (url) {
+                preview.src = url;
+            }
+        }
+
+        // Preview uploaded image
+        function previewUploadedImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    document.getElementById('profilePreview').src = e.target.result;
+                    // Clear the URL input since we're uploading a file
+                    document.getElementById('profile_image').value = '';
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Select avatar
+        function selectAvatar(avatarUrl) {
+            document.getElementById('profile_image').value = avatarUrl;
+            document.getElementById('profilePreview').src = avatarUrl;
+            // Clear file input since we're using URL
+            document.getElementById('profile_image_file').value = '';
+        }
+
+        // Character counter for bio
+        const bioTextarea = document.getElementById('bio');
+        const charCount = document.getElementById('charCount');
+        const charCounter = document.querySelector('.char-counter');
+
+        if (bioTextarea) {
+            bioTextarea.addEventListener('input', function() {
+                const length = this.value.length;
+                charCount.textContent = length;
+                
+                // Update color based on length
+                charCounter.classList.remove('warning', 'danger');
+                if (length > 450) {
+                    charCounter.classList.add('danger');
+                } else if (length > 400) {
+                    charCounter.classList.add('warning');
+                }
+            });
+        }
+
+
+    </script>
+
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='search.js') }}"></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>
